@@ -1,0 +1,42 @@
+---
+title: "Gapminder 데이터 분석 프로젝트"
+subtitle: "데이터 품질 점검 · 탐색적 분석(EDA) · 인터랙티브 대시보드"
+date: "2026-06-27"
+author: "Kitae Kim"
+toc: false
+---
+
+## 개요
+
+본 프로젝트는 [Gapminder](https://www.gapminder.org) 데이터(`data/gapminder.csv`, 187개국 · 1950~2007)를 대상으로
+**데이터 품질 점검 → 탐색적 분석 → 대시보드**까지의 과정을 R과 Quarto로 정리한 것입니다.
+
+분석의 핵심 방법론은 **구성 편향(composition bias) 보정**입니다. 원자료는 국가마다 관측 시점이 달라
+단순 연도 비교가 왜곡되므로, 추이·이상치 분석은 **균형 패널(142개국, 1952~2007 5년주기 12시점)** 에서만 수행했습니다.
+
+## 구성
+
+| 페이지 | 내용 |
+|--------|------|
+| [데이터 품질](document/data_quality_report.md) | 결측·중복·이상치·패널 구조 점검 |
+| [EDA 보고서](document/eda_report.qmd) | 기술통계·분포·추이·상관·인구 분석 (코드 포함) |
+| [대시보드](document/eda_dashboard.qmd) | KPI·차트·테이블 인터랙티브 요약 |
+
+## 프로젝트 구조
+
+```
+gap/
+├── _quarto.yml          # Quarto 프로젝트 설정 (출력: docs/)
+├── data/                # 원자료 (gapminder.csv)
+├── code/                # R 스크립트
+│   ├── clean.R          #  - 데이터 품질 점검
+│   └── eda.R            #  - 탐색적 분석 + 그래프 생성
+├── document/            # Quarto 소스 (.qmd / .md)
+└── docs/                # 렌더 출력 (GitHub Pages용)
+```
+
+## 주요 결론
+
+1. **수렴 경향** — 저개발 지역(Asia +24.4세, Americas +20.3세)이 빠르게 추격해 수명 격차 축소.
+2. **충격 사건** — 르완다 학살(1992, −20.4세)·HIV/AIDS·크메르루주 등이 기대수명 급락으로 포착.
+3. **소득–수명 관계** — 로그-선형(R²≈0.64). 단 소득만으로 설명 안 되는 사례(Swaziland) 존재.

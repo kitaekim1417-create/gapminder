@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Kitae Kim">
+
+<title>Gapminder 탐색적 데이터 분석(EDA) 보고서 – Gapminder 데이터 분석</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ff38ca5759cea8d2b4e40dc1c167d4da.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Gapminder 데이터 분석</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="검색"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">홈</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../document/data_quality_report.html"> 
+<span class="menu-text">데이터 품질</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../document/eda_report.html" aria-current="page"> 
+<span class="menu-text">EDA 보고서</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../document/eda_dashboard.html"> 
+<span class="menu-text">대시보드</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#데이터-구조-진단" id="toc-데이터-구조-진단" class="nav-link active" data-scroll-target="#데이터-구조-진단"><span class="header-section-number">1</span> 데이터 구조 진단</a></li>
+  <li><a href="#변수별-기술통계" id="toc-변수별-기술통계" class="nav-link" data-scroll-target="#변수별-기술통계"><span class="header-section-number">2</span> 변수별 기술통계</a></li>
+  <li><a href="#대륙별-기대수명-비가중-vs-인구가중-2007" id="toc-대륙별-기대수명-비가중-vs-인구가중-2007" class="nav-link" data-scroll-target="#대륙별-기대수명-비가중-vs-인구가중-2007"><span class="header-section-number">3</span> 대륙별 기대수명: 비가중 vs 인구가중 (2007)</a></li>
+  <li><a href="#대륙별-기대수명-추이-균형패널" id="toc-대륙별-기대수명-추이-균형패널" class="nav-link" data-scroll-target="#대륙별-기대수명-추이-균형패널"><span class="header-section-number">4</span> 대륙별 기대수명 추이 (균형패널)</a></li>
+  <li><a href="#시계열-이상치-기대수명-급락-사건" id="toc-시계열-이상치-기대수명-급락-사건" class="nav-link" data-scroll-target="#시계열-이상치-기대수명-급락-사건"><span class="header-section-number">5</span> 시계열 이상치: 기대수명 급락 사건</a></li>
+  <li><a href="#인당-gdp-기대수명-관계" id="toc-인당-gdp-기대수명-관계" class="nav-link" data-scroll-target="#인당-gdp-기대수명-관계"><span class="header-section-number">6</span> 1인당 GDP ↔︎ 기대수명 관계</a></li>
+  <li><a href="#양극단-국가-2007" id="toc-양극단-국가-2007" class="nav-link" data-scroll-target="#양극단-국가-2007"><span class="header-section-number">7</span> 양극단 국가 (2007)</a></li>
+  <li><a href="#인구-분석-균형패널" id="toc-인구-분석-균형패널" class="nav-link" data-scroll-target="#인구-분석-균형패널"><span class="header-section-number">8</span> 인구 분석 (균형패널)</a></li>
+  <li><a href="#종합-결론" id="toc-종합-결론" class="nav-link" data-scroll-target="#종합-결론"><span class="header-section-number">9</span> 종합 결론</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Gapminder 탐색적 데이터 분석(EDA) 보고서</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> 코드</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">전체 코드 표시</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">전체 코드 숨기기</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">소스 코드 표시</a></li></ul></div></div>
+<p class="subtitle lead">구성 편향을 보정한 균형 패널 기반 분석</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">저자</div>
+    <div class="quarto-title-meta-contents">
+             <p>Kitae Kim </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">공개</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026년 6월 27일</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">중요</span>개정 사유
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>초판 분석은 <code>min(year)=1950</code>(39개국)을 2007년(183개국)과 비교하는 <strong>구성 편향(composition bias)</strong> 으로 추이 수치가 왜곡되어 있었습니다. 본 보고서는 <strong>균형 패널(142개국, 1952~2007 5년주기 12시점)</strong> 에서 추이·이상치를 분석합니다. 이 과정에서 <strong>FSU(구소련) 범주는 자동 제외</strong>됩니다(해당 국가는 1991년 이후에만 존재).</p>
+</div>
+</div>
+<section id="데이터-구조-진단" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> 데이터 구조 진단</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  항목 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"전체 행 수"</span>, <span class="st">"전체 국가 수"</span>, <span class="st">"연도 범위"</span>, <span class="st">"균형 패널 행 수"</span>, <span class="st">"균형 패널 국가 수"</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  값 <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">nrow</span>(df), <span class="fu">length</span>(<span class="fu">unique</span>(df<span class="sc">$</span>country)),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>         <span class="fu">paste</span>(<span class="fu">min</span>(df<span class="sc">$</span>year), <span class="st">"~"</span>, <span class="fu">max</span>(df<span class="sc">$</span>year)),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">nrow</span>(bal), <span class="fu">length</span>(bal_countries))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(info, <span class="at">caption =</span> <span class="st">"데이터 규모 요약"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>데이터 규모 요약</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">항목</th>
+<th style="text-align: left;">값</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">전체 행 수</td>
+<td style="text-align: left;">3313</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">전체 국가 수</td>
+<td style="text-align: left;">187</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">연도 범위</td>
+<td style="text-align: left;">1950 ~ 2007</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">균형 패널 행 수</td>
+<td style="text-align: left;">1704</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">균형 패널 국가 수</td>
+<td style="text-align: left;">142</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>연도마다 데이터를 보유한 국가 수가 달라 <strong>단순 연도 비교는 무효</strong>입니다. 아래 그래프의 붉은 점선이 균형 패널(142개국) 규모입니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cpy <span class="ot">&lt;-</span> <span class="fu">table</span>(df<span class="sc">$</span>year)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(cpy, <span class="at">las =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"grey60"</span>, <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">cex.names =</span> <span class="fl">0.6</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"국가 수"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fu">length</span>(bal_countries), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-panel" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-panel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-panel-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-panel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;1: 연도별 데이터 보유 국가 수 (패널 불균형 진단)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cad <span class="ot">&lt;-</span> <span class="fu">tapply</span>(df<span class="sc">$</span>year, df<span class="sc">$</span>country,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              <span class="cf">function</span>(y){ y <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(y)); <span class="cf">if</span> (<span class="fu">length</span>(y) <span class="sc">&lt;</span> <span class="dv">2</span>) <span class="cn">NA</span> <span class="cf">else</span> <span class="fu">median</span>(<span class="fu">diff</span>(y)) })</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  관측주기 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"매년(1년)"</span>, <span class="st">"5년주기"</span>, <span class="st">"단일관측"</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  국가수 <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">sum</span>(cad <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">sum</span>(cad <span class="sc">==</span> <span class="dv">5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">sum</span>(<span class="fu">is.na</span>(cad)))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">kab</span>(<span class="at">caption =</span> <span class="st">"국가별 관측 주기 분포 (혼합 패널)"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>국가별 관측 주기 분포 (혼합 패널)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">관측주기</th>
+<th style="text-align: right;">국가수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">매년(1년)</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5년주기</td>
+<td style="text-align: right;">150</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">단일관측</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="변수별-기술통계" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> 변수별 기술통계</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>num_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"year"</span>, <span class="st">"lifeExp"</span>, <span class="st">"pop"</span>, <span class="st">"gdpPercap"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>desc <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  변수   <span class="ot">=</span> num_cols,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  평균   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], mean), <span class="dv">2</span>),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  표준편차 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], sd), <span class="dv">2</span>),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  중앙값 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], median), <span class="dv">2</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  최소   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], min), <span class="dv">2</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  최대   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], max), <span class="dv">2</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  왜도   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], skewness), <span class="dv">2</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(desc, <span class="at">caption =</span> <span class="st">"수치형 변수 기술통계 (전체 데이터)"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>수치형 변수 기술통계 (전체 데이터)</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 16%">
+<col style="width: 17%">
+<col style="width: 14%">
+<col style="width: 12%">
+<col style="width: 18%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">변수</th>
+<th style="text-align: right;">평균</th>
+<th style="text-align: right;">표준편차</th>
+<th style="text-align: right;">중앙값</th>
+<th style="text-align: right;">최소</th>
+<th style="text-align: right;">최대</th>
+<th style="text-align: right;">왜도</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">year</td>
+<td style="text-align: right;">1980.29</td>
+<td style="text-align: right;">16.93</td>
+<td style="text-align: right;">1982.00</td>
+<td style="text-align: right;">1950.00</td>
+<td style="text-align: right;">2007.00</td>
+<td style="text-align: right;">-0.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lifeExp</td>
+<td style="text-align: right;">65.24</td>
+<td style="text-align: right;">11.77</td>
+<td style="text-align: right;">69.61</td>
+<td style="text-align: right;">23.60</td>
+<td style="text-align: right;">82.67</td>
+<td style="text-align: right;">-0.98</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">pop</td>
+<td style="text-align: right;">31773251.41</td>
+<td style="text-align: right;">104501904.44</td>
+<td style="text-align: right;">7559776.00</td>
+<td style="text-align: right;">59412.00</td>
+<td style="text-align: right;">1318683096.00</td>
+<td style="text-align: right;">7.44</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gdpPercap</td>
+<td style="text-align: right;">11313.82</td>
+<td style="text-align: right;">11369.01</td>
+<td style="text-align: right;">7825.82</td>
+<td style="text-align: right;">241.17</td>
+<td style="text-align: right;">113523.13</td>
+<td style="text-align: right;">2.08</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><code>lifeExp</code>: 왜도 음수 → <strong>좌편향</strong>(저소득국의 낮은 수명이 꼬리 형성).</li>
+<li><code>pop</code>, <code>gdpPercap</code>: 강한 <strong>우편향</strong> → <strong>log 변환 필요</strong>.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(df<span class="sc">$</span>lifeExp, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"기대수명 분포"</span>, <span class="at">xlab =</span> <span class="st">"기대수명(세)"</span>, <span class="at">ylab =</span> <span class="st">"빈도"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fu">c</span>(<span class="fu">mean</span>(df<span class="sc">$</span>lifeExp), <span class="fu">median</span>(df<span class="sc">$</span>lifeExp)),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"red"</span>, <span class="st">"darkgreen"</span>), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">log10</span>(df<span class="sc">$</span>gdpPercap), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"darkorange"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"1인당 GDP 분포 (log10)"</span>, <span class="at">xlab =</span> <span class="st">"log10(gdpPercap)"</span>, <span class="at">ylab =</span> <span class="st">"빈도"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-hist" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-hist-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;2: 기대수명(좌)과 1인당 GDP(log10, 우) 분포
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="대륙별-기대수명-비가중-vs-인구가중-2007" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> 대륙별 기대수명: 비가중 vs 인구가중 (2007)</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>df_l <span class="ot">&lt;-</span> df[df<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2007</span>, ]</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>unw  <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(lifeExp <span class="sc">~</span> continent, df_l, mean)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>wtm  <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(df_l, df_l<span class="sc">$</span>continent),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>               <span class="cf">function</span>(d) <span class="fu">weighted.mean</span>(d<span class="sc">$</span>lifeExp, d<span class="sc">$</span>pop))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">continent =</span> unw<span class="sc">$</span>continent,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                   비가중평균 <span class="ot">=</span> <span class="fu">round</span>(unw<span class="sc">$</span>lifeExp, <span class="dv">1</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                   인구가중평균 <span class="ot">=</span> <span class="fu">round</span>(wtm[unw<span class="sc">$</span>continent], <span class="dv">1</span>))</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>comp<span class="sc">$</span>차이 <span class="ot">&lt;-</span> <span class="fu">round</span>(comp<span class="sc">$</span>인구가중평균 <span class="sc">-</span> comp<span class="sc">$</span>비가중평균, <span class="dv">1</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>comp <span class="ot">&lt;-</span> comp[<span class="fu">order</span>(<span class="sc">-</span>comp<span class="sc">$</span>비가중평균), ]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(comp, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"대륙별 기대수명 (2007): 비가중 vs 인구가중"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>대륙별 기대수명 (2007): 비가중 vs 인구가중</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">continent</th>
+<th style="text-align: right;">비가중평균</th>
+<th style="text-align: right;">인구가중평균</th>
+<th style="text-align: right;">차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Europe</td>
+<td style="text-align: right;">77.3</td>
+<td style="text-align: right;">77.8</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Americas</td>
+<td style="text-align: right;">73.4</td>
+<td style="text-align: right;">75.3</td>
+<td style="text-align: right;">1.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oceania</td>
+<td style="text-align: right;">71.3</td>
+<td style="text-align: right;">75.9</td>
+<td style="text-align: right;">4.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Asia</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">69.4</td>
+<td style="text-align: right;">-1.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FSU</td>
+<td style="text-align: right;">69.5</td>
+<td style="text-align: right;">66.7</td>
+<td style="text-align: right;">-2.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">55.1</td>
+<td style="text-align: right;">54.6</td>
+<td style="text-align: right;">-0.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>단순 국가 평균은 인구 규모를 무시합니다. <strong>Oceania(+4.6)</strong> 는 인구대국(호주·뉴질랜드)이 소국보다 수명이 높아 가중 시 상승, <strong>Asia·FSU</strong> 는 인구대국이 평균보다 낮아 하락합니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(lifeExp <span class="sc">~</span> continent, <span class="at">data =</span> df_l, <span class="at">horizontal =</span> <span class="cn">TRUE</span>, <span class="at">las =</span> <span class="dv">1</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="st">"lightgreen"</span>, <span class="at">xlab =</span> <span class="st">"기대수명(세)"</span>, <span class="at">ylab =</span> <span class="st">""</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-box" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-box-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-box-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-box-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;3: 대륙별 기대수명 분포 (2007년 단면)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="대륙별-기대수명-추이-균형패널" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> 대륙별 기대수명 추이 (균형패널)</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>trend <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(lifeExp <span class="sc">~</span> continent <span class="sc">+</span> year, <span class="at">data =</span> bal, <span class="at">FUN =</span> mean)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>chg <span class="ot">&lt;-</span> <span class="fu">merge</span>(trend[trend<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">1952</span>, <span class="fu">c</span>(<span class="st">"continent"</span>, <span class="st">"lifeExp"</span>)],</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>             trend[trend<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2007</span>, <span class="fu">c</span>(<span class="st">"continent"</span>, <span class="st">"lifeExp"</span>)],</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">by =</span> <span class="st">"continent"</span>, <span class="at">suffixes =</span> <span class="fu">c</span>(<span class="st">"_1952"</span>, <span class="st">"_2007"</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>chg<span class="sc">$</span>증가폭 <span class="ot">&lt;-</span> <span class="fu">round</span>(chg<span class="sc">$</span>lifeExp_2007 <span class="sc">-</span> chg<span class="sc">$</span>lifeExp_1952, <span class="dv">1</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>chg<span class="sc">$</span>lifeExp_1952 <span class="ot">&lt;-</span> <span class="fu">round</span>(chg<span class="sc">$</span>lifeExp_1952, <span class="dv">1</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>chg<span class="sc">$</span>lifeExp_2007 <span class="ot">&lt;-</span> <span class="fu">round</span>(chg<span class="sc">$</span>lifeExp_2007, <span class="dv">1</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(chg[<span class="fu">order</span>(<span class="sc">-</span>chg<span class="sc">$</span>증가폭), ], <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"대륙별 평균 기대수명 변화 (균형패널 142개국, 1952→2007)"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>대륙별 평균 기대수명 변화 (균형패널 142개국, 1952→2007)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">continent</th>
+<th style="text-align: right;">lifeExp_1952</th>
+<th style="text-align: right;">lifeExp_2007</th>
+<th style="text-align: right;">증가폭</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Asia</td>
+<td style="text-align: right;">46.3</td>
+<td style="text-align: right;">70.7</td>
+<td style="text-align: right;">24.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Americas</td>
+<td style="text-align: right;">53.3</td>
+<td style="text-align: right;">73.6</td>
+<td style="text-align: right;">20.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">39.1</td>
+<td style="text-align: right;">54.8</td>
+<td style="text-align: right;">15.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Europe</td>
+<td style="text-align: right;">64.4</td>
+<td style="text-align: right;">77.6</td>
+<td style="text-align: right;">13.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oceania</td>
+<td style="text-align: right;">69.3</td>
+<td style="text-align: right;">80.7</td>
+<td style="text-align: right;">11.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+노트
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>초판 대비 정정:</strong> 초판은 Asia +17.0, Oceania +2.2로 보고했으나 이는 국가 집합 불일치 오류였습니다. 동일 국가 집합으로 재계산하면 <strong>Asia +24.4, Oceania +11.5</strong> 입니다.</p>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>conts <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(trend<span class="sc">$</span>continent))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>pal   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#7570b3"</span>, <span class="st">"#e7298a"</span>, <span class="st">"#66a61e"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="cn">NA</span>, <span class="at">xlim =</span> <span class="fu">range</span>(trend<span class="sc">$</span>year), <span class="at">ylim =</span> <span class="fu">range</span>(trend<span class="sc">$</span>lifeExp),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"평균 기대수명(세)"</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(conts)) {</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  sub <span class="ot">&lt;-</span> trend[trend<span class="sc">$</span>continent <span class="sc">==</span> conts[i], ]; sub <span class="ot">&lt;-</span> sub[<span class="fu">order</span>(sub<span class="sc">$</span>year), ]</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lines</span>(sub<span class="sc">$</span>year, sub<span class="sc">$</span>lifeExp, <span class="at">col =</span> pal[i], <span class="at">lwd =</span> <span class="fl">2.5</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">points</span>(sub<span class="sc">$</span>year, sub<span class="sc">$</span>lifeExp, <span class="at">col =</span> pal[i], <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">0.6</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>, <span class="at">legend =</span> conts, <span class="at">col =</span> pal, <span class="at">lwd =</span> <span class="fl">2.5</span>, <span class="at">bty =</span> <span class="st">"n"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-trend" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-trend-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;4: 대륙별 평균 기대수명 추이 (균형패널 142개국)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="시계열-이상치-기대수명-급락-사건" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> 시계열 이상치: 기대수명 급락 사건</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>bal<span class="sc">$</span>d_life <span class="ot">&lt;-</span> <span class="fu">ave</span>(bal<span class="sc">$</span>lifeExp, bal<span class="sc">$</span>country, <span class="at">FUN =</span> <span class="cf">function</span>(v) <span class="fu">c</span>(<span class="cn">NA</span>, <span class="fu">diff</span>(v)))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>drops <span class="ot">&lt;-</span> bal[<span class="sc">!</span><span class="fu">is.na</span>(bal<span class="sc">$</span>d_life), <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"continent"</span>, <span class="st">"year"</span>, <span class="st">"lifeExp"</span>, <span class="st">"d_life"</span>)]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>drops <span class="ot">&lt;-</span> drops[<span class="fu">order</span>(drops<span class="sc">$</span>d_life), ]</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>drops<span class="sc">$</span>d_life  <span class="ot">&lt;-</span> <span class="fu">round</span>(drops<span class="sc">$</span>d_life, <span class="dv">1</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>drops<span class="sc">$</span>lifeExp <span class="ot">&lt;-</span> <span class="fu">round</span>(drops<span class="sc">$</span>lifeExp, <span class="dv">1</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(<span class="fu">head</span>(drops, <span class="dv">8</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"기대수명이 가장 크게 감소한 상위 8개 사례 (균형패널)"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>기대수명이 가장 크게 감소한 상위 8개 사례 (균형패널)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">country</th>
+<th style="text-align: left;">continent</th>
+<th style="text-align: right;">year</th>
+<th style="text-align: right;">lifeExp</th>
+<th style="text-align: right;">d_life</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Rwanda</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">1992</td>
+<td style="text-align: right;">23.6</td>
+<td style="text-align: right;">-20.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Zimbabwe</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">1997</td>
+<td style="text-align: right;">46.8</td>
+<td style="text-align: right;">-13.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lesotho</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">2002</td>
+<td style="text-align: right;">44.6</td>
+<td style="text-align: right;">-11.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Swaziland</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">2002</td>
+<td style="text-align: right;">43.9</td>
+<td style="text-align: right;">-10.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Botswana</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">1997</td>
+<td style="text-align: right;">52.6</td>
+<td style="text-align: right;">-10.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cambodia</td>
+<td style="text-align: left;">Asia</td>
+<td style="text-align: right;">1977</td>
+<td style="text-align: right;">31.2</td>
+<td style="text-align: right;">-9.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Namibia</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">2002</td>
+<td style="text-align: right;">51.5</td>
+<td style="text-align: right;">-7.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">South Africa</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">2002</td>
+<td style="text-align: right;">53.4</td>
+<td style="text-align: right;">-6.9</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Rwanda 1992(-20.4)</strong>: 내전·1994 대학살 / <strong>Cambodia 1977(-9.1)</strong>: 크메르루주 / 짐바브웨·레소토·스와질란드 등: <strong>HIV/AIDS</strong> 확산기.</p>
+</section>
+<section id="인당-gdp-기대수명-관계" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> 1인당 GDP ↔︎ 기대수명 관계</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(lifeExp <span class="sc">~</span> <span class="fu">log10</span>(gdpPercap), <span class="at">data =</span> df_l)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>r2  <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit)<span class="sc">$</span>r.squared</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"회귀식(2007): lifeExp = %.1f + %.1f * log10(gdpPercap)</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">coef</span>(fit)[<span class="dv">1</span>], <span class="fu">coef</span>(fit)[<span class="dv">2</span>]))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>회귀식(2007): lifeExp = 8.8 + 15.6 * log10(gdpPercap)</code></pre>
+</div>
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"결정계수 R² = %.3f | 상관 r(log) = %.3f | 상관 r(원본) = %.3f</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>            r2, <span class="fu">cor</span>(<span class="fu">log10</span>(df_l<span class="sc">$</span>gdpPercap), df_l<span class="sc">$</span>lifeExp), <span class="fu">cor</span>(df_l<span class="sc">$</span>gdpPercap, df_l<span class="sc">$</span>lifeExp)))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>결정계수 R² = 0.640 | 상관 r(log) = 0.800 | 상관 r(원본) = 0.632</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(df_l<span class="sc">$</span>gdpPercap, df_l<span class="sc">$</span>lifeExp, <span class="at">log =</span> <span class="st">"x"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="fu">rgb</span>(<span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">0.8</span>, <span class="fl">0.6</span>),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"1인당 GDP (log scale)"</span>, <span class="at">ylab =</span> <span class="st">"기대수명(세)"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>xseq <span class="ot">&lt;-</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="fu">log10</span>(<span class="fu">min</span>(df_l<span class="sc">$</span>gdpPercap)), <span class="fu">log10</span>(<span class="fu">max</span>(df_l<span class="sc">$</span>gdpPercap)), <span class="at">length =</span> <span class="dv">100</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(xseq, <span class="fu">predict</span>(fit, <span class="fu">data.frame</span>(<span class="at">gdpPercap =</span> xseq)), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>, <span class="fu">sprintf</span>(<span class="st">"R² = %.2f"</span>, r2), <span class="at">bty =</span> <span class="st">"n"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-scatter" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-scatter-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scatter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;5: 1인당 GDP vs 기대수명 (2007, x축 log scale)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cor_by_year <span class="ot">&lt;-</span> <span class="fu">sapply</span>(std_years, <span class="cf">function</span>(y) {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> bal[bal<span class="sc">$</span>year <span class="sc">==</span> y, ]; <span class="fu">cor</span>(<span class="fu">log10</span>(d<span class="sc">$</span>gdpPercap), d<span class="sc">$</span>lifeExp)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(std_years, cor_by_year, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"purple"</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"상관계수 r"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-corr-year" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-corr-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-corr-year-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-corr-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;6: GDP-기대수명 상관계수의 시간적 변화 (균형패널)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>상관은 <strong>1987년 정점(약 0.87)</strong> 후 소폭 약화 → 최근 소득 외 요인(보건·HIV 등)의 영향 증가를 시사합니다.</p>
+</section>
+<section id="양극단-국가-2007" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> 양극단 국가 (2007)</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>ord <span class="ot">&lt;-</span> df_l[<span class="fu">order</span>(<span class="sc">-</span>df_l<span class="sc">$</span>lifeExp), <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"continent"</span>, <span class="st">"lifeExp"</span>, <span class="st">"gdpPercap"</span>)]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>ord<span class="sc">$</span>gdpPercap <span class="ot">&lt;-</span> <span class="fu">round</span>(ord<span class="sc">$</span>gdpPercap)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(<span class="fu">head</span>(ord, <span class="dv">5</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"기대수명 상위 5개국"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>기대수명 상위 5개국</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">country</th>
+<th style="text-align: left;">continent</th>
+<th style="text-align: right;">lifeExp</th>
+<th style="text-align: right;">gdpPercap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Japan</td>
+<td style="text-align: left;">Asia</td>
+<td style="text-align: right;">82.603</td>
+<td style="text-align: right;">31656</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hong Kong, China</td>
+<td style="text-align: left;">Asia</td>
+<td style="text-align: right;">82.208</td>
+<td style="text-align: right;">39725</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Iceland</td>
+<td style="text-align: left;">Europe</td>
+<td style="text-align: right;">81.757</td>
+<td style="text-align: right;">36181</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Switzerland</td>
+<td style="text-align: left;">Europe</td>
+<td style="text-align: right;">81.701</td>
+<td style="text-align: right;">37506</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Australia</td>
+<td style="text-align: left;">Oceania</td>
+<td style="text-align: right;">81.235</td>
+<td style="text-align: right;">34435</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(<span class="fu">tail</span>(ord, <span class="dv">5</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"기대수명 하위 5개국"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>기대수명 하위 5개국</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">country</th>
+<th style="text-align: left;">continent</th>
+<th style="text-align: right;">lifeExp</th>
+<th style="text-align: right;">gdpPercap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Lesotho</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">42.592</td>
+<td style="text-align: right;">1569</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sierra Leone</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">42.568</td>
+<td style="text-align: right;">863</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Zambia</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">42.384</td>
+<td style="text-align: right;">1271</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mozambique</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">42.082</td>
+<td style="text-align: right;">824</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Swaziland</td>
+<td style="text-align: left;">Africa</td>
+<td style="text-align: right;">39.613</td>
+<td style="text-align: right;">4513</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>특이점:</strong> Swaziland는 하위권 중 GDP가 비교적 높은데도 기대수명 최저(39.6세) → <strong>GDP 외 요인(HIV/AIDS)</strong> 의 강한 영향.</p>
+</section>
+<section id="인구-분석-균형패널" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> 인구 분석 (균형패널)</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pop_tot <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(pop <span class="sc">~</span> year, bal, sum)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>growth  <span class="ot">&lt;-</span> <span class="fu">round</span>((pop_tot<span class="sc">$</span>pop[pop_tot<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2007</span>] <span class="sc">/</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                  pop_tot<span class="sc">$</span>pop[pop_tot<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">1952</span>] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pop_tot<span class="sc">$</span>year, pop_tot<span class="sc">$</span>pop <span class="sc">/</span> <span class="fl">1e9</span>, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"darkred"</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"총인구 (십억)"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-pop" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eda_report_files/figure-html/fig-pop-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+그림&nbsp;7: 균형패널 142개국 총인구 추이
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>균형패널 총인구는 1952→2007 동안 약 <strong>160%</strong> 증가했습니다.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>코드</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>top_pop <span class="ot">&lt;-</span> df_l[<span class="fu">order</span>(<span class="sc">-</span>df_l<span class="sc">$</span>pop), <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"pop"</span>)][<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ]</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>top_pop<span class="sc">$</span>pop <span class="ot">&lt;-</span> <span class="fu">format</span>(top_pop<span class="sc">$</span>pop, <span class="at">big.mark =</span> <span class="st">","</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(top_pop, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"2007년 인구 상위 5개국"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>2007년 인구 상위 5개국</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">country</th>
+<th style="text-align: left;">pop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">China</td>
+<td style="text-align: left;">1,318,683,096</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">India</td>
+<td style="text-align: left;">1,110,396,331</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">United States</td>
+<td style="text-align: left;">301,139,947</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Indonesia</td>
+<td style="text-align: left;">223,547,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Brazil</td>
+<td style="text-align: left;">190,010,647</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="종합-결론" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> 종합 결론</h1>
+<ol type="1">
+<li><strong>데이터 구조</strong> — 매년/5년/단일 관측이 혼재한 <strong>불균형 패널</strong>. 추이 분석은 반드시 균형패널(142개국)로 수행해야 함.</li>
+<li><strong>수렴 경향</strong> — 저개발 지역(Asia +24.4, Americas +20.3)이 빠르게 추격해 수명 격차 축소. 단 Africa는 절대 수준에서 여전히 최하위.</li>
+<li><strong>충격 사건</strong> — 르완다 학살, HIV/AIDS, 크메르루주 등 외생 충격이 기대수명 급락으로 명확히 포착됨.</li>
+<li><strong>소득-수명</strong> — 로그-선형 관계(R²≈0.64). 상관은 1987년 정점 후 약화 → 소득만으로 설명 안 되는 사례 존재.</li>
+<li><strong>분석 권장</strong> — <code>gdpPercap</code>·<code>pop</code>은 log 변환, 인구가중/비가중 구분, 균형패널 기준 비교.</li>
+</ol>
+<hr>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">힌트</span>렌더링 방법
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Quarto + R(knitr) 설치 후, 프로젝트 루트에서:</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render document/eda_report.qmd</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>data/gapminder.csv</code>를 상대경로로 참조하므로 프로젝트 루트 또는 <code>document/</code> 어느 쪽에서 렌더해도 동작합니다.</p>
+</div>
+</div>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">소스 코드</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Gapminder 탐색적 데이터 분석(EDA) 보고서"</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "구성 편향을 보정한 균형 패널 기반 분석"</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Kitae Kim"</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026-06-27"</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="an">lang:</span><span class="co"> ko</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 3</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-title: "목차"</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="co">    number-sections: true</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: true</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="co">    theme: cosmo</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="co">    fig-width: 8</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="co">    fig-height: 5</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="co">    df-print: kable</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="co">  echo: true</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a><span class="an">knitr:</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a><span class="co">  opts_chunk:</span></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="co">    R.options:</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="co">      scipen: 100</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: setup</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a><span class="co"># 데이터 로드 및 균형 패널 구성 (이후 모든 청크에서 재사용)</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a><span class="co"># 작업 경로 기준: 프로젝트 루트에서 렌더링한다고 가정 (data/gapminder.csv)</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>path <span class="ot">&lt;-</span> <span class="st">"../data/gapminder.csv"</span></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(path)) path <span class="ot">&lt;-</span> <span class="st">"data/gapminder.csv"</span>  <span class="co"># 루트에서 렌더 시</span></span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(path, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>, <span class="at">encoding =</span> <span class="st">"UTF-8"</span>)</span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a><span class="co"># 표준 5년주기(1952~2007, 12시점) 모두 보유한 국가 = 균형 패널(고전 gapminder)</span></span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>std_years     <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">1952</span>, <span class="dv">2007</span>, <span class="at">by =</span> <span class="dv">5</span>)</span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a>cnt_std       <span class="ot">&lt;-</span> <span class="fu">table</span>(df<span class="sc">$</span>country[df<span class="sc">$</span>year <span class="sc">%in%</span> std_years])</span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>bal_countries <span class="ot">&lt;-</span> <span class="fu">names</span>(cnt_std)[cnt_std <span class="sc">==</span> <span class="fu">length</span>(std_years)]</span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>bal <span class="ot">&lt;-</span> df[df<span class="sc">$</span>country <span class="sc">%in%</span> bal_countries <span class="sc">&amp;</span> df<span class="sc">$</span>year <span class="sc">%in%</span> std_years, ]</span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>bal <span class="ot">&lt;-</span> bal[<span class="fu">order</span>(bal<span class="sc">$</span>country, bal<span class="sc">$</span>year), ]</span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>skewness <span class="ot">&lt;-</span> <span class="cf">function</span>(x) { x <span class="ot">&lt;-</span> x[<span class="sc">!</span><span class="fu">is.na</span>(x)]; <span class="fu">mean</span>((x <span class="sc">-</span> <span class="fu">mean</span>(x))<span class="sc">^</span><span class="dv">3</span>) <span class="sc">/</span> <span class="fu">sd</span>(x)<span class="sc">^</span><span class="dv">3</span> }</span>
+<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a>kab <span class="ot">&lt;-</span> <span class="cf">function</span>(x, ...) knitr<span class="sc">::</span><span class="fu">kable</span>(x, ...)</span>
+<span id="cb22-50"><a href="#cb22-50" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-51"><a href="#cb22-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-52"><a href="#cb22-52" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb22-53"><a href="#cb22-53" aria-hidden="true" tabindex="-1"></a><span class="fu">## 개정 사유</span></span>
+<span id="cb22-54"><a href="#cb22-54" aria-hidden="true" tabindex="-1"></a>초판 분석은 <span class="in">`min(year)=1950`</span>(39개국)을 2007년(183개국)과 비교하는 **구성 편향(composition bias)** 으로 추이 수치가 왜곡되어 있었습니다. 본 보고서는 **균형 패널(142개국, 1952~2007 5년주기 12시점)** 에서 추이·이상치를 분석합니다. 이 과정에서 **FSU(구소련) 범주는 자동 제외**됩니다(해당 국가는 1991년 이후에만 존재).</span>
+<span id="cb22-55"><a href="#cb22-55" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-56"><a href="#cb22-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-57"><a href="#cb22-57" aria-hidden="true" tabindex="-1"></a><span class="fu"># 데이터 구조 진단</span></span>
+<span id="cb22-58"><a href="#cb22-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-61"><a href="#cb22-61" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-62"><a href="#cb22-62" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: panel-summary</span></span>
+<span id="cb22-63"><a href="#cb22-63" aria-hidden="true" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-64"><a href="#cb22-64" aria-hidden="true" tabindex="-1"></a>  항목 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"전체 행 수"</span>, <span class="st">"전체 국가 수"</span>, <span class="st">"연도 범위"</span>, <span class="st">"균형 패널 행 수"</span>, <span class="st">"균형 패널 국가 수"</span>),</span>
+<span id="cb22-65"><a href="#cb22-65" aria-hidden="true" tabindex="-1"></a>  값 <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">nrow</span>(df), <span class="fu">length</span>(<span class="fu">unique</span>(df<span class="sc">$</span>country)),</span>
+<span id="cb22-66"><a href="#cb22-66" aria-hidden="true" tabindex="-1"></a>         <span class="fu">paste</span>(<span class="fu">min</span>(df<span class="sc">$</span>year), <span class="st">"~"</span>, <span class="fu">max</span>(df<span class="sc">$</span>year)),</span>
+<span id="cb22-67"><a href="#cb22-67" aria-hidden="true" tabindex="-1"></a>         <span class="fu">nrow</span>(bal), <span class="fu">length</span>(bal_countries))</span>
+<span id="cb22-68"><a href="#cb22-68" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-69"><a href="#cb22-69" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(info, <span class="at">caption =</span> <span class="st">"데이터 규모 요약"</span>)</span>
+<span id="cb22-70"><a href="#cb22-70" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-71"><a href="#cb22-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-72"><a href="#cb22-72" aria-hidden="true" tabindex="-1"></a>연도마다 데이터를 보유한 국가 수가 달라 **단순 연도 비교는 무효**입니다. 아래 그래프의 붉은 점선이 균형 패널(142개국) 규모입니다.</span>
+<span id="cb22-73"><a href="#cb22-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-76"><a href="#cb22-76" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-77"><a href="#cb22-77" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-panel</span></span>
+<span id="cb22-78"><a href="#cb22-78" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "연도별 데이터 보유 국가 수 (패널 불균형 진단)"</span></span>
+<span id="cb22-79"><a href="#cb22-79" aria-hidden="true" tabindex="-1"></a>cpy <span class="ot">&lt;-</span> <span class="fu">table</span>(df<span class="sc">$</span>year)</span>
+<span id="cb22-80"><a href="#cb22-80" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(cpy, <span class="at">las =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"grey60"</span>, <span class="at">border =</span> <span class="cn">NA</span>, <span class="at">cex.names =</span> <span class="fl">0.6</span>,</span>
+<span id="cb22-81"><a href="#cb22-81" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"국가 수"</span>)</span>
+<span id="cb22-82"><a href="#cb22-82" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fu">length</span>(bal_countries), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb22-83"><a href="#cb22-83" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-84"><a href="#cb22-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-87"><a href="#cb22-87" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-88"><a href="#cb22-88" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: cadence</span></span>
+<span id="cb22-89"><a href="#cb22-89" aria-hidden="true" tabindex="-1"></a>cad <span class="ot">&lt;-</span> <span class="fu">tapply</span>(df<span class="sc">$</span>year, df<span class="sc">$</span>country,</span>
+<span id="cb22-90"><a href="#cb22-90" aria-hidden="true" tabindex="-1"></a>              <span class="cf">function</span>(y){ y <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(y)); <span class="cf">if</span> (<span class="fu">length</span>(y) <span class="sc">&lt;</span> <span class="dv">2</span>) <span class="cn">NA</span> <span class="cf">else</span> <span class="fu">median</span>(<span class="fu">diff</span>(y)) })</span>
+<span id="cb22-91"><a href="#cb22-91" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb22-92"><a href="#cb22-92" aria-hidden="true" tabindex="-1"></a>  관측주기 <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"매년(1년)"</span>, <span class="st">"5년주기"</span>, <span class="st">"단일관측"</span>),</span>
+<span id="cb22-93"><a href="#cb22-93" aria-hidden="true" tabindex="-1"></a>  국가수 <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">sum</span>(cad <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">sum</span>(cad <span class="sc">==</span> <span class="dv">5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">sum</span>(<span class="fu">is.na</span>(cad)))</span>
+<span id="cb22-94"><a href="#cb22-94" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> <span class="fu">kab</span>(<span class="at">caption =</span> <span class="st">"국가별 관측 주기 분포 (혼합 패널)"</span>)</span>
+<span id="cb22-95"><a href="#cb22-95" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-96"><a href="#cb22-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-97"><a href="#cb22-97" aria-hidden="true" tabindex="-1"></a><span class="fu"># 변수별 기술통계</span></span>
+<span id="cb22-98"><a href="#cb22-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-101"><a href="#cb22-101" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-102"><a href="#cb22-102" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: desc-stats</span></span>
+<span id="cb22-103"><a href="#cb22-103" aria-hidden="true" tabindex="-1"></a>num_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"year"</span>, <span class="st">"lifeExp"</span>, <span class="st">"pop"</span>, <span class="st">"gdpPercap"</span>)</span>
+<span id="cb22-104"><a href="#cb22-104" aria-hidden="true" tabindex="-1"></a>desc <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-105"><a href="#cb22-105" aria-hidden="true" tabindex="-1"></a>  변수   <span class="ot">=</span> num_cols,</span>
+<span id="cb22-106"><a href="#cb22-106" aria-hidden="true" tabindex="-1"></a>  평균   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], mean), <span class="dv">2</span>),</span>
+<span id="cb22-107"><a href="#cb22-107" aria-hidden="true" tabindex="-1"></a>  표준편차 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], sd), <span class="dv">2</span>),</span>
+<span id="cb22-108"><a href="#cb22-108" aria-hidden="true" tabindex="-1"></a>  중앙값 <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], median), <span class="dv">2</span>),</span>
+<span id="cb22-109"><a href="#cb22-109" aria-hidden="true" tabindex="-1"></a>  최소   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], min), <span class="dv">2</span>),</span>
+<span id="cb22-110"><a href="#cb22-110" aria-hidden="true" tabindex="-1"></a>  최대   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], max), <span class="dv">2</span>),</span>
+<span id="cb22-111"><a href="#cb22-111" aria-hidden="true" tabindex="-1"></a>  왜도   <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sapply</span>(df[num_cols], skewness), <span class="dv">2</span>),</span>
+<span id="cb22-112"><a href="#cb22-112" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span></span>
+<span id="cb22-113"><a href="#cb22-113" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-114"><a href="#cb22-114" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(desc, <span class="at">caption =</span> <span class="st">"수치형 변수 기술통계 (전체 데이터)"</span>)</span>
+<span id="cb22-115"><a href="#cb22-115" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-116"><a href="#cb22-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-117"><a href="#cb22-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`lifeExp`</span>: 왜도 음수 → **좌편향**(저소득국의 낮은 수명이 꼬리 형성).</span>
+<span id="cb22-118"><a href="#cb22-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`pop`</span>, <span class="in">`gdpPercap`</span>: 강한 **우편향** → **log 변환 필요**.</span>
+<span id="cb22-119"><a href="#cb22-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-122"><a href="#cb22-122" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-123"><a href="#cb22-123" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-hist</span></span>
+<span id="cb22-124"><a href="#cb22-124" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "기대수명(좌)과 1인당 GDP(log10, 우) 분포"</span></span>
+<span id="cb22-125"><a href="#cb22-125" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb22-126"><a href="#cb22-126" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb22-127"><a href="#cb22-127" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb22-128"><a href="#cb22-128" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(df<span class="sc">$</span>lifeExp, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb22-129"><a href="#cb22-129" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"기대수명 분포"</span>, <span class="at">xlab =</span> <span class="st">"기대수명(세)"</span>, <span class="at">ylab =</span> <span class="st">"빈도"</span>)</span>
+<span id="cb22-130"><a href="#cb22-130" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fu">c</span>(<span class="fu">mean</span>(df<span class="sc">$</span>lifeExp), <span class="fu">median</span>(df<span class="sc">$</span>lifeExp)),</span>
+<span id="cb22-131"><a href="#cb22-131" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"red"</span>, <span class="st">"darkgreen"</span>), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb22-132"><a href="#cb22-132" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">log10</span>(df<span class="sc">$</span>gdpPercap), <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">col =</span> <span class="st">"darkorange"</span>, <span class="at">border =</span> <span class="st">"white"</span>,</span>
+<span id="cb22-133"><a href="#cb22-133" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"1인당 GDP 분포 (log10)"</span>, <span class="at">xlab =</span> <span class="st">"log10(gdpPercap)"</span>, <span class="at">ylab =</span> <span class="st">"빈도"</span>)</span>
+<span id="cb22-134"><a href="#cb22-134" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb22-135"><a href="#cb22-135" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-136"><a href="#cb22-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-137"><a href="#cb22-137" aria-hidden="true" tabindex="-1"></a><span class="fu"># 대륙별 기대수명: 비가중 vs 인구가중 (2007)</span></span>
+<span id="cb22-138"><a href="#cb22-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-141"><a href="#cb22-141" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-142"><a href="#cb22-142" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: weighted-mean</span></span>
+<span id="cb22-143"><a href="#cb22-143" aria-hidden="true" tabindex="-1"></a>df_l <span class="ot">&lt;-</span> df[df<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2007</span>, ]</span>
+<span id="cb22-144"><a href="#cb22-144" aria-hidden="true" tabindex="-1"></a>unw  <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(lifeExp <span class="sc">~</span> continent, df_l, mean)</span>
+<span id="cb22-145"><a href="#cb22-145" aria-hidden="true" tabindex="-1"></a>wtm  <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(df_l, df_l<span class="sc">$</span>continent),</span>
+<span id="cb22-146"><a href="#cb22-146" aria-hidden="true" tabindex="-1"></a>               <span class="cf">function</span>(d) <span class="fu">weighted.mean</span>(d<span class="sc">$</span>lifeExp, d<span class="sc">$</span>pop))</span>
+<span id="cb22-147"><a href="#cb22-147" aria-hidden="true" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">continent =</span> unw<span class="sc">$</span>continent,</span>
+<span id="cb22-148"><a href="#cb22-148" aria-hidden="true" tabindex="-1"></a>                   비가중평균 <span class="ot">=</span> <span class="fu">round</span>(unw<span class="sc">$</span>lifeExp, <span class="dv">1</span>),</span>
+<span id="cb22-149"><a href="#cb22-149" aria-hidden="true" tabindex="-1"></a>                   인구가중평균 <span class="ot">=</span> <span class="fu">round</span>(wtm[unw<span class="sc">$</span>continent], <span class="dv">1</span>))</span>
+<span id="cb22-150"><a href="#cb22-150" aria-hidden="true" tabindex="-1"></a>comp<span class="sc">$</span>차이 <span class="ot">&lt;-</span> <span class="fu">round</span>(comp<span class="sc">$</span>인구가중평균 <span class="sc">-</span> comp<span class="sc">$</span>비가중평균, <span class="dv">1</span>)</span>
+<span id="cb22-151"><a href="#cb22-151" aria-hidden="true" tabindex="-1"></a>comp <span class="ot">&lt;-</span> comp[<span class="fu">order</span>(<span class="sc">-</span>comp<span class="sc">$</span>비가중평균), ]</span>
+<span id="cb22-152"><a href="#cb22-152" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(comp, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"대륙별 기대수명 (2007): 비가중 vs 인구가중"</span>)</span>
+<span id="cb22-153"><a href="#cb22-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-154"><a href="#cb22-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-155"><a href="#cb22-155" aria-hidden="true" tabindex="-1"></a>단순 국가 평균은 인구 규모를 무시합니다. **Oceania(+4.6)** 는 인구대국(호주·뉴질랜드)이 소국보다 수명이 높아 가중 시 상승, **Asia·FSU** 는 인구대국이 평균보다 낮아 하락합니다.</span>
+<span id="cb22-156"><a href="#cb22-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-159"><a href="#cb22-159" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-160"><a href="#cb22-160" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-box</span></span>
+<span id="cb22-161"><a href="#cb22-161" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "대륙별 기대수명 분포 (2007년 단면)"</span></span>
+<span id="cb22-162"><a href="#cb22-162" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
+<span id="cb22-163"><a href="#cb22-163" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(lifeExp <span class="sc">~</span> continent, <span class="at">data =</span> df_l, <span class="at">horizontal =</span> <span class="cn">TRUE</span>, <span class="at">las =</span> <span class="dv">1</span>,</span>
+<span id="cb22-164"><a href="#cb22-164" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="st">"lightgreen"</span>, <span class="at">xlab =</span> <span class="st">"기대수명(세)"</span>, <span class="at">ylab =</span> <span class="st">""</span>)</span>
+<span id="cb22-165"><a href="#cb22-165" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-166"><a href="#cb22-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-167"><a href="#cb22-167" aria-hidden="true" tabindex="-1"></a><span class="fu"># 대륙별 기대수명 추이 (균형패널)</span></span>
+<span id="cb22-168"><a href="#cb22-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-171"><a href="#cb22-171" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-172"><a href="#cb22-172" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: trend-table</span></span>
+<span id="cb22-173"><a href="#cb22-173" aria-hidden="true" tabindex="-1"></a>trend <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(lifeExp <span class="sc">~</span> continent <span class="sc">+</span> year, <span class="at">data =</span> bal, <span class="at">FUN =</span> mean)</span>
+<span id="cb22-174"><a href="#cb22-174" aria-hidden="true" tabindex="-1"></a>chg <span class="ot">&lt;-</span> <span class="fu">merge</span>(trend[trend<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">1952</span>, <span class="fu">c</span>(<span class="st">"continent"</span>, <span class="st">"lifeExp"</span>)],</span>
+<span id="cb22-175"><a href="#cb22-175" aria-hidden="true" tabindex="-1"></a>             trend[trend<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2007</span>, <span class="fu">c</span>(<span class="st">"continent"</span>, <span class="st">"lifeExp"</span>)],</span>
+<span id="cb22-176"><a href="#cb22-176" aria-hidden="true" tabindex="-1"></a>             <span class="at">by =</span> <span class="st">"continent"</span>, <span class="at">suffixes =</span> <span class="fu">c</span>(<span class="st">"_1952"</span>, <span class="st">"_2007"</span>))</span>
+<span id="cb22-177"><a href="#cb22-177" aria-hidden="true" tabindex="-1"></a>chg<span class="sc">$</span>증가폭 <span class="ot">&lt;-</span> <span class="fu">round</span>(chg<span class="sc">$</span>lifeExp_2007 <span class="sc">-</span> chg<span class="sc">$</span>lifeExp_1952, <span class="dv">1</span>)</span>
+<span id="cb22-178"><a href="#cb22-178" aria-hidden="true" tabindex="-1"></a>chg<span class="sc">$</span>lifeExp_1952 <span class="ot">&lt;-</span> <span class="fu">round</span>(chg<span class="sc">$</span>lifeExp_1952, <span class="dv">1</span>)</span>
+<span id="cb22-179"><a href="#cb22-179" aria-hidden="true" tabindex="-1"></a>chg<span class="sc">$</span>lifeExp_2007 <span class="ot">&lt;-</span> <span class="fu">round</span>(chg<span class="sc">$</span>lifeExp_2007, <span class="dv">1</span>)</span>
+<span id="cb22-180"><a href="#cb22-180" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(chg[<span class="fu">order</span>(<span class="sc">-</span>chg<span class="sc">$</span>증가폭), ], <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb22-181"><a href="#cb22-181" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"대륙별 평균 기대수명 변화 (균형패널 142개국, 1952→2007)"</span>)</span>
+<span id="cb22-182"><a href="#cb22-182" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-183"><a href="#cb22-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-184"><a href="#cb22-184" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb22-185"><a href="#cb22-185" aria-hidden="true" tabindex="-1"></a>**초판 대비 정정:** 초판은 Asia +17.0, Oceania +2.2로 보고했으나 이는 국가 집합 불일치 오류였습니다. 동일 국가 집합으로 재계산하면 **Asia +24.4, Oceania +11.5** 입니다.</span>
+<span id="cb22-186"><a href="#cb22-186" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb22-187"><a href="#cb22-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-190"><a href="#cb22-190" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-191"><a href="#cb22-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-trend</span></span>
+<span id="cb22-192"><a href="#cb22-192" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "대륙별 평균 기대수명 추이 (균형패널 142개국)"</span></span>
+<span id="cb22-193"><a href="#cb22-193" aria-hidden="true" tabindex="-1"></a>conts <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(trend<span class="sc">$</span>continent))</span>
+<span id="cb22-194"><a href="#cb22-194" aria-hidden="true" tabindex="-1"></a>pal   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"#1b9e77"</span>, <span class="st">"#d95f02"</span>, <span class="st">"#7570b3"</span>, <span class="st">"#e7298a"</span>, <span class="st">"#66a61e"</span>)</span>
+<span id="cb22-195"><a href="#cb22-195" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="cn">NA</span>, <span class="at">xlim =</span> <span class="fu">range</span>(trend<span class="sc">$</span>year), <span class="at">ylim =</span> <span class="fu">range</span>(trend<span class="sc">$</span>lifeExp),</span>
+<span id="cb22-196"><a href="#cb22-196" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"평균 기대수명(세)"</span>)</span>
+<span id="cb22-197"><a href="#cb22-197" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(conts)) {</span>
+<span id="cb22-198"><a href="#cb22-198" aria-hidden="true" tabindex="-1"></a>  sub <span class="ot">&lt;-</span> trend[trend<span class="sc">$</span>continent <span class="sc">==</span> conts[i], ]; sub <span class="ot">&lt;-</span> sub[<span class="fu">order</span>(sub<span class="sc">$</span>year), ]</span>
+<span id="cb22-199"><a href="#cb22-199" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lines</span>(sub<span class="sc">$</span>year, sub<span class="sc">$</span>lifeExp, <span class="at">col =</span> pal[i], <span class="at">lwd =</span> <span class="fl">2.5</span>)</span>
+<span id="cb22-200"><a href="#cb22-200" aria-hidden="true" tabindex="-1"></a>  <span class="fu">points</span>(sub<span class="sc">$</span>year, sub<span class="sc">$</span>lifeExp, <span class="at">col =</span> pal[i], <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> <span class="fl">0.6</span>)</span>
+<span id="cb22-201"><a href="#cb22-201" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb22-202"><a href="#cb22-202" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>, <span class="at">legend =</span> conts, <span class="at">col =</span> pal, <span class="at">lwd =</span> <span class="fl">2.5</span>, <span class="at">bty =</span> <span class="st">"n"</span>)</span>
+<span id="cb22-203"><a href="#cb22-203" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-204"><a href="#cb22-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-205"><a href="#cb22-205" aria-hidden="true" tabindex="-1"></a><span class="fu"># 시계열 이상치: 기대수명 급락 사건</span></span>
+<span id="cb22-206"><a href="#cb22-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-209"><a href="#cb22-209" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-210"><a href="#cb22-210" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: anomaly</span></span>
+<span id="cb22-211"><a href="#cb22-211" aria-hidden="true" tabindex="-1"></a>bal<span class="sc">$</span>d_life <span class="ot">&lt;-</span> <span class="fu">ave</span>(bal<span class="sc">$</span>lifeExp, bal<span class="sc">$</span>country, <span class="at">FUN =</span> <span class="cf">function</span>(v) <span class="fu">c</span>(<span class="cn">NA</span>, <span class="fu">diff</span>(v)))</span>
+<span id="cb22-212"><a href="#cb22-212" aria-hidden="true" tabindex="-1"></a>drops <span class="ot">&lt;-</span> bal[<span class="sc">!</span><span class="fu">is.na</span>(bal<span class="sc">$</span>d_life), <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"continent"</span>, <span class="st">"year"</span>, <span class="st">"lifeExp"</span>, <span class="st">"d_life"</span>)]</span>
+<span id="cb22-213"><a href="#cb22-213" aria-hidden="true" tabindex="-1"></a>drops <span class="ot">&lt;-</span> drops[<span class="fu">order</span>(drops<span class="sc">$</span>d_life), ]</span>
+<span id="cb22-214"><a href="#cb22-214" aria-hidden="true" tabindex="-1"></a>drops<span class="sc">$</span>d_life  <span class="ot">&lt;-</span> <span class="fu">round</span>(drops<span class="sc">$</span>d_life, <span class="dv">1</span>)</span>
+<span id="cb22-215"><a href="#cb22-215" aria-hidden="true" tabindex="-1"></a>drops<span class="sc">$</span>lifeExp <span class="ot">&lt;-</span> <span class="fu">round</span>(drops<span class="sc">$</span>lifeExp, <span class="dv">1</span>)</span>
+<span id="cb22-216"><a href="#cb22-216" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(<span class="fu">head</span>(drops, <span class="dv">8</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb22-217"><a href="#cb22-217" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"기대수명이 가장 크게 감소한 상위 8개 사례 (균형패널)"</span>)</span>
+<span id="cb22-218"><a href="#cb22-218" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-219"><a href="#cb22-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-220"><a href="#cb22-220" aria-hidden="true" tabindex="-1"></a>**Rwanda 1992(-20.4)**: 내전·1994 대학살 / **Cambodia 1977(-9.1)**: 크메르루주 / 짐바브웨·레소토·스와질란드 등: **HIV/AIDS** 확산기.</span>
+<span id="cb22-221"><a href="#cb22-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-222"><a href="#cb22-222" aria-hidden="true" tabindex="-1"></a><span class="fu"># 1인당 GDP ↔ 기대수명 관계</span></span>
+<span id="cb22-223"><a href="#cb22-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-226"><a href="#cb22-226" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-227"><a href="#cb22-227" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: regression</span></span>
+<span id="cb22-228"><a href="#cb22-228" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(lifeExp <span class="sc">~</span> <span class="fu">log10</span>(gdpPercap), <span class="at">data =</span> df_l)</span>
+<span id="cb22-229"><a href="#cb22-229" aria-hidden="true" tabindex="-1"></a>r2  <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit)<span class="sc">$</span>r.squared</span>
+<span id="cb22-230"><a href="#cb22-230" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"회귀식(2007): lifeExp = %.1f + %.1f * log10(gdpPercap)</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb22-231"><a href="#cb22-231" aria-hidden="true" tabindex="-1"></a>            <span class="fu">coef</span>(fit)[<span class="dv">1</span>], <span class="fu">coef</span>(fit)[<span class="dv">2</span>]))</span>
+<span id="cb22-232"><a href="#cb22-232" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"결정계수 R² = %.3f | 상관 r(log) = %.3f | 상관 r(원본) = %.3f</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb22-233"><a href="#cb22-233" aria-hidden="true" tabindex="-1"></a>            r2, <span class="fu">cor</span>(<span class="fu">log10</span>(df_l<span class="sc">$</span>gdpPercap), df_l<span class="sc">$</span>lifeExp), <span class="fu">cor</span>(df_l<span class="sc">$</span>gdpPercap, df_l<span class="sc">$</span>lifeExp)))</span>
+<span id="cb22-234"><a href="#cb22-234" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-235"><a href="#cb22-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-238"><a href="#cb22-238" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-239"><a href="#cb22-239" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-scatter</span></span>
+<span id="cb22-240"><a href="#cb22-240" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "1인당 GDP vs 기대수명 (2007, x축 log scale)"</span></span>
+<span id="cb22-241"><a href="#cb22-241" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(df_l<span class="sc">$</span>gdpPercap, df_l<span class="sc">$</span>lifeExp, <span class="at">log =</span> <span class="st">"x"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> <span class="fu">rgb</span>(<span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">0.8</span>, <span class="fl">0.6</span>),</span>
+<span id="cb22-242"><a href="#cb22-242" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"1인당 GDP (log scale)"</span>, <span class="at">ylab =</span> <span class="st">"기대수명(세)"</span>)</span>
+<span id="cb22-243"><a href="#cb22-243" aria-hidden="true" tabindex="-1"></a>xseq <span class="ot">&lt;-</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="fu">log10</span>(<span class="fu">min</span>(df_l<span class="sc">$</span>gdpPercap)), <span class="fu">log10</span>(<span class="fu">max</span>(df_l<span class="sc">$</span>gdpPercap)), <span class="at">length =</span> <span class="dv">100</span>)</span>
+<span id="cb22-244"><a href="#cb22-244" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(xseq, <span class="fu">predict</span>(fit, <span class="fu">data.frame</span>(<span class="at">gdpPercap =</span> xseq)), <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb22-245"><a href="#cb22-245" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>, <span class="fu">sprintf</span>(<span class="st">"R² = %.2f"</span>, r2), <span class="at">bty =</span> <span class="st">"n"</span>)</span>
+<span id="cb22-246"><a href="#cb22-246" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-247"><a href="#cb22-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-250"><a href="#cb22-250" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-251"><a href="#cb22-251" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-corr-year</span></span>
+<span id="cb22-252"><a href="#cb22-252" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "GDP-기대수명 상관계수의 시간적 변화 (균형패널)"</span></span>
+<span id="cb22-253"><a href="#cb22-253" aria-hidden="true" tabindex="-1"></a>cor_by_year <span class="ot">&lt;-</span> <span class="fu">sapply</span>(std_years, <span class="cf">function</span>(y) {</span>
+<span id="cb22-254"><a href="#cb22-254" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> bal[bal<span class="sc">$</span>year <span class="sc">==</span> y, ]; <span class="fu">cor</span>(<span class="fu">log10</span>(d<span class="sc">$</span>gdpPercap), d<span class="sc">$</span>lifeExp)</span>
+<span id="cb22-255"><a href="#cb22-255" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb22-256"><a href="#cb22-256" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(std_years, cor_by_year, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"purple"</span>,</span>
+<span id="cb22-257"><a href="#cb22-257" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"상관계수 r"</span>)</span>
+<span id="cb22-258"><a href="#cb22-258" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-259"><a href="#cb22-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-260"><a href="#cb22-260" aria-hidden="true" tabindex="-1"></a>상관은 **1987년 정점(약 0.87)** 후 소폭 약화 → 최근 소득 외 요인(보건·HIV 등)의 영향 증가를 시사합니다.</span>
+<span id="cb22-261"><a href="#cb22-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-262"><a href="#cb22-262" aria-hidden="true" tabindex="-1"></a><span class="fu"># 양극단 국가 (2007)</span></span>
+<span id="cb22-263"><a href="#cb22-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-266"><a href="#cb22-266" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-267"><a href="#cb22-267" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: top-bottom</span></span>
+<span id="cb22-268"><a href="#cb22-268" aria-hidden="true" tabindex="-1"></a>ord <span class="ot">&lt;-</span> df_l[<span class="fu">order</span>(<span class="sc">-</span>df_l<span class="sc">$</span>lifeExp), <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"continent"</span>, <span class="st">"lifeExp"</span>, <span class="st">"gdpPercap"</span>)]</span>
+<span id="cb22-269"><a href="#cb22-269" aria-hidden="true" tabindex="-1"></a>ord<span class="sc">$</span>gdpPercap <span class="ot">&lt;-</span> <span class="fu">round</span>(ord<span class="sc">$</span>gdpPercap)</span>
+<span id="cb22-270"><a href="#cb22-270" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(<span class="fu">head</span>(ord, <span class="dv">5</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"기대수명 상위 5개국"</span>)</span>
+<span id="cb22-271"><a href="#cb22-271" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(<span class="fu">tail</span>(ord, <span class="dv">5</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"기대수명 하위 5개국"</span>)</span>
+<span id="cb22-272"><a href="#cb22-272" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-273"><a href="#cb22-273" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-274"><a href="#cb22-274" aria-hidden="true" tabindex="-1"></a>**특이점:** Swaziland는 하위권 중 GDP가 비교적 높은데도 기대수명 최저(39.6세) → **GDP 외 요인(HIV/AIDS)** 의 강한 영향.</span>
+<span id="cb22-275"><a href="#cb22-275" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-276"><a href="#cb22-276" aria-hidden="true" tabindex="-1"></a><span class="fu"># 인구 분석 (균형패널)</span></span>
+<span id="cb22-277"><a href="#cb22-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-280"><a href="#cb22-280" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-281"><a href="#cb22-281" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-pop</span></span>
+<span id="cb22-282"><a href="#cb22-282" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "균형패널 142개국 총인구 추이"</span></span>
+<span id="cb22-283"><a href="#cb22-283" aria-hidden="true" tabindex="-1"></a>pop_tot <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(pop <span class="sc">~</span> year, bal, sum)</span>
+<span id="cb22-284"><a href="#cb22-284" aria-hidden="true" tabindex="-1"></a>growth  <span class="ot">&lt;-</span> <span class="fu">round</span>((pop_tot<span class="sc">$</span>pop[pop_tot<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2007</span>] <span class="sc">/</span></span>
+<span id="cb22-285"><a href="#cb22-285" aria-hidden="true" tabindex="-1"></a>                  pop_tot<span class="sc">$</span>pop[pop_tot<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">1952</span>] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>)</span>
+<span id="cb22-286"><a href="#cb22-286" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pop_tot<span class="sc">$</span>year, pop_tot<span class="sc">$</span>pop <span class="sc">/</span> <span class="fl">1e9</span>, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"darkred"</span>,</span>
+<span id="cb22-287"><a href="#cb22-287" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"연도"</span>, <span class="at">ylab =</span> <span class="st">"총인구 (십억)"</span>)</span>
+<span id="cb22-288"><a href="#cb22-288" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-289"><a href="#cb22-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-290"><a href="#cb22-290" aria-hidden="true" tabindex="-1"></a>균형패널 총인구는 1952→2007 동안 약 **`r growth`%** 증가했습니다.</span>
+<span id="cb22-291"><a href="#cb22-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-294"><a href="#cb22-294" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-295"><a href="#cb22-295" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: top-pop</span></span>
+<span id="cb22-296"><a href="#cb22-296" aria-hidden="true" tabindex="-1"></a>top_pop <span class="ot">&lt;-</span> df_l[<span class="fu">order</span>(<span class="sc">-</span>df_l<span class="sc">$</span>pop), <span class="fu">c</span>(<span class="st">"country"</span>, <span class="st">"pop"</span>)][<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ]</span>
+<span id="cb22-297"><a href="#cb22-297" aria-hidden="true" tabindex="-1"></a>top_pop<span class="sc">$</span>pop <span class="ot">&lt;-</span> <span class="fu">format</span>(top_pop<span class="sc">$</span>pop, <span class="at">big.mark =</span> <span class="st">","</span>)</span>
+<span id="cb22-298"><a href="#cb22-298" aria-hidden="true" tabindex="-1"></a><span class="fu">kab</span>(top_pop, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">caption =</span> <span class="st">"2007년 인구 상위 5개국"</span>)</span>
+<span id="cb22-299"><a href="#cb22-299" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-300"><a href="#cb22-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-301"><a href="#cb22-301" aria-hidden="true" tabindex="-1"></a><span class="fu"># 종합 결론</span></span>
+<span id="cb22-302"><a href="#cb22-302" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-303"><a href="#cb22-303" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**데이터 구조** — 매년/5년/단일 관측이 혼재한 **불균형 패널**. 추이 분석은 반드시 균형패널(142개국)로 수행해야 함.</span>
+<span id="cb22-304"><a href="#cb22-304" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**수렴 경향** — 저개발 지역(Asia +24.4, Americas +20.3)이 빠르게 추격해 수명 격차 축소. 단 Africa는 절대 수준에서 여전히 최하위.</span>
+<span id="cb22-305"><a href="#cb22-305" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**충격 사건** — 르완다 학살, HIV/AIDS, 크메르루주 등 외생 충격이 기대수명 급락으로 명확히 포착됨.</span>
+<span id="cb22-306"><a href="#cb22-306" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**소득-수명** — 로그-선형 관계(R²≈0.64). 상관은 1987년 정점 후 약화 → 소득만으로 설명 안 되는 사례 존재.</span>
+<span id="cb22-307"><a href="#cb22-307" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**분석 권장** — <span class="in">`gdpPercap`</span>·<span class="in">`pop`</span>은 log 변환, 인구가중/비가중 구분, 균형패널 기준 비교.</span>
+<span id="cb22-308"><a href="#cb22-308" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-309"><a href="#cb22-309" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb22-310"><a href="#cb22-310" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-311"><a href="#cb22-311" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb22-312"><a href="#cb22-312" aria-hidden="true" tabindex="-1"></a><span class="fu">## 렌더링 방법</span></span>
+<span id="cb22-313"><a href="#cb22-313" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb22-314"><a href="#cb22-314" aria-hidden="true" tabindex="-1"></a><span class="co"># Quarto + R(knitr) 설치 후, 프로젝트 루트에서:</span></span>
+<span id="cb22-315"><a href="#cb22-315" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render document/eda_report.qmd</span>
+<span id="cb22-316"><a href="#cb22-316" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-317"><a href="#cb22-317" aria-hidden="true" tabindex="-1"></a><span class="in">`data/gapminder.csv`</span>를 상대경로로 참조하므로 프로젝트 루트 또는 <span class="in">`document/`</span> 어느 쪽에서 렌더해도 동작합니다.</span>
+<span id="cb22-318"><a href="#cb22-318" aria-hidden="true" tabindex="-1"></a>:::</span>
+</code></pre></div><button title="클립보드 복사" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

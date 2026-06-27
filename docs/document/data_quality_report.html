@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.9.38">
@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>eda_report</title>
+<title>data_quality_report – Gapminder 데이터 분석</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -26,44 +26,134 @@ ul.task-list li input[type="checkbox"] {
 </style>
 
 
-<script src="eda_report_files/libs/clipboard/clipboard.min.js"></script>
-<script src="eda_report_files/libs/quarto-html/quarto.js" type="module"></script>
-<script src="eda_report_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="eda_report_files/libs/quarto-html/popper.min.js"></script>
-<script src="eda_report_files/libs/quarto-html/tippy.umd.min.js"></script>
-<script src="eda_report_files/libs/quarto-html/anchor.min.js"></script>
-<link href="eda_report_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="eda_report_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
-<script src="eda_report_files/libs/bootstrap/bootstrap.min.js"></script>
-<link href="eda_report_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="eda_report_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ff38ca5759cea8d2b4e40dc1c167d4da.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
 
 
 </head>
 
-<body class="fullcontent quarto-light">
+<body class="nav-fixed quarto-light">
 
-<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Gapminder 데이터 분석</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="검색"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">홈</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../document/data_quality_report.html" aria-current="page"> 
+<span class="menu-text">데이터 품질</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../document/eda_report.html"> 
+<span class="menu-text">EDA 보고서</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../document/eda_dashboard.html"> 
+<span class="menu-text">대시보드</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">목차</h2>
+   
+  <ul>
+  <li><a href="#데이터-품질-확인-결과-보고서" id="toc-데이터-품질-확인-결과-보고서" class="nav-link active" data-scroll-target="#데이터-품질-확인-결과-보고서">데이터 품질 확인 결과 보고서</a>
+  <ul class="collapse">
+  <li><a href="#개요" id="toc-개요" class="nav-link" data-scroll-target="#개요">1. 개요</a></li>
+  <li><a href="#양호한-항목" id="toc-양호한-항목" class="nav-link" data-scroll-target="#양호한-항목">2. 양호한 항목 (✅)</a></li>
+  <li><a href="#확인이-필요한-특징" id="toc-확인이-필요한-특징" class="nav-link" data-scroll-target="#확인이-필요한-특징">3. 확인이 필요한 특징 (⚠️)</a>
+  <ul class="collapse">
+  <li><a href="#표준-gapminder-데이터셋이-아님" id="toc-표준-gapminder-데이터셋이-아님" class="nav-link" data-scroll-target="#표준-gapminder-데이터셋이-아님">3.1 표준 gapminder 데이터셋이 아님</a></li>
+  <li><a href="#불균형-패널-unbalanced-panel" id="toc-불균형-패널-unbalanced-panel" class="nav-link" data-scroll-target="#불균형-패널-unbalanced-panel">3.2 불균형 패널 (Unbalanced Panel)</a></li>
+  <li><a href="#continent에-비표준-범주-fsu-포함" id="toc-continent에-비표준-범주-fsu-포함" class="nav-link" data-scroll-target="#continent에-비표준-범주-fsu-포함">3.3 <code>continent</code>에 비표준 범주 <code>FSU</code> 포함</a></li>
+  </ul></li>
+  <li><a href="#결론" id="toc-결론" class="nav-link" data-scroll-target="#결론">4. 결론</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
 
-<main class="content" id="quarto-document-content">
 
 
 
-
-<section id="탐색적-데이터-분석eda-보고서-개정판" class="level1">
-<h1>탐색적 데이터 분석(EDA) 보고서 (개정판)</h1>
+<section id="데이터-품질-확인-결과-보고서" class="level1">
+<h1>데이터 품질 확인 결과 보고서</h1>
 <ul>
 <li><strong>대상 파일:</strong> <code>data/gapminder.csv</code></li>
-<li><strong>분석 스크립트:</strong> <code>eda.R</code></li>
+<li><strong>확인 스크립트:</strong> <code>clean.R</code></li>
 <li><strong>작성일:</strong> 2026-06-27</li>
-<li><strong>데이터 규모:</strong> 3,313행 × 6열 (187개국, 1950~2007년)</li>
 </ul>
-<blockquote class="blockquote">
-<p>⚠️ <strong>개정 사유:</strong> 초판은 <code>min(year)=1950</code>(39개국)을 2007년(183개국)과 비교하는 <strong>구성 편향(composition bias)</strong> 으로 추이 수치가 왜곡되어 있었습니다. 본 개정판은 <strong>균형 패널(142개국, 1952~2007 5년주기 12시점)</strong> 에서 추이·이상치를 분석합니다.</p>
-</blockquote>
 <hr>
-<section id="데이터-구조-진단-가장-중요" class="level2">
-<h2 class="anchored" data-anchor-id="데이터-구조-진단-가장-중요">0. 데이터 구조 진단 (가장 중요)</h2>
+<section id="개요" class="level2">
+<h2 class="anchored" data-anchor-id="개요">1. 개요</h2>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -73,527 +163,312 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd">
-<td>전체</td>
-<td>3,313행 / 187개국 / 1950~2007</td>
+<td>행 수</td>
+<td>3,313</td>
 </tr>
 <tr class="even">
-<td>관측 주기</td>
-<td>매년 34개국 · 5년주기 150개국 · 단일관측 3개국 (혼합)</td>
+<td>열 수</td>
+<td>6</td>
 </tr>
 <tr class="odd">
-<td>연도별 국가 수</td>
-<td><strong>1950년 39개국 → 2007년 183개국</strong></td>
-</tr>
-<tr class="even">
-<td><strong>균형 패널</strong></td>
-<td><strong>1,704행 / 142개국</strong> (5년주기 12시점 모두 보유)</td>
+<td>열 이름</td>
+<td>country, continent, year, lifeExp, pop, gdpPercap</td>
 </tr>
 </tbody>
 </table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/01_panel_countries_per_year.png" class="img-fluid figure-img"></p>
-<figcaption>연도별 보유 국가 수</figcaption>
-</figure>
-</div>
-<p><strong>핵심:</strong> 연도마다 국가 구성이 달라지므로 <strong>단순 연도 비교는 무효</strong>입니다. 추이/변화 분석은 반드시 균형 패널을 사용해야 하며, 이 과정에서 <strong>FSU(구소련) 범주는 자동 제외</strong>됩니다(해당 국가는 1991년 이후에만 존재하여 전체 시계열이 없음).</p>
+<p><strong>열별 자료형</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>열</th>
+<th>자료형</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>country</td>
+<td>character</td>
+</tr>
+<tr class="even">
+<td>continent</td>
+<td>character</td>
+</tr>
+<tr class="odd">
+<td>year</td>
+<td>integer</td>
+</tr>
+<tr class="even">
+<td>lifeExp</td>
+<td>numeric</td>
+</tr>
+<tr class="odd">
+<td>pop</td>
+<td>integer</td>
+</tr>
+<tr class="even">
+<td>gdpPercap</td>
+<td>numeric</td>
+</tr>
+</tbody>
+</table>
 <hr>
 </section>
-<section id="수치형-변수-기술통계-전체-데이터" class="level2">
-<h2 class="anchored" data-anchor-id="수치형-변수-기술통계-전체-데이터">1. 수치형 변수 기술통계 (전체 데이터)</h2>
+<section id="양호한-항목" class="level2">
+<h2 class="anchored" data-anchor-id="양호한-항목">2. 양호한 항목 (✅)</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>점검 항목</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>결측치(NA)</td>
+<td><strong>0건</strong> (모든 열)</td>
+</tr>
+<tr class="even">
+<td>빈 문자열 / 공백</td>
+<td><strong>0건</strong></td>
+</tr>
+<tr class="odd">
+<td>완전 중복 행</td>
+<td><strong>0건</strong></td>
+</tr>
+<tr class="even">
+<td>country + year 중복</td>
+<td><strong>0건</strong> (식별키 무결성 OK)</td>
+</tr>
+<tr class="odd">
+<td>자료형</td>
+<td>모두 정상</td>
+</tr>
+<tr class="even">
+<td>도메인 규칙 위반</td>
+<td>기대수명·인구·GDP·연도 <strong>모두 0건</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>수치형 열 요약</strong></p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 12%">
 <col style="width: 12%">
-<col style="width: 20%">
+<col style="width: 18%">
 <col style="width: 16%">
 <col style="width: 12%">
-<col style="width: 12%">
+<col style="width: 18%">
 <col style="width: 12%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>변수</th>
-<th>평균</th>
-<th>표준편차</th>
-<th>중앙값</th>
+<th>열</th>
 <th>최소</th>
+<th>1사분위</th>
+<th>중앙값</th>
+<th>평균</th>
+<th>3사분위</th>
 <th>최대</th>
-<th>왜도</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>year</td>
-<td>1,980.29</td>
-<td>16.93</td>
-<td>1,982</td>
-<td>1,950</td>
-<td>2,007</td>
-<td>-0.11</td>
+<td>1950</td>
+<td>1967</td>
+<td>1982</td>
+<td>1980</td>
+<td>1996</td>
+<td>2007</td>
 </tr>
 <tr class="even">
 <td>lifeExp</td>
-<td>65.24</td>
-<td>11.77</td>
-<td>69.61</td>
 <td>23.60</td>
+<td>58.33</td>
+<td>69.61</td>
+<td>65.24</td>
+<td>73.66</td>
 <td>82.67</td>
-<td><strong>-0.98</strong></td>
 </tr>
 <tr class="odd">
 <td>pop</td>
-<td>31.77M</td>
-<td>104.50M</td>
+<td>59,410</td>
+<td>2.68M</td>
 <td>7.56M</td>
-<td>59,412</td>
+<td>31.77M</td>
+<td>19.61M</td>
 <td>1.319B</td>
-<td><strong>7.44</strong></td>
 </tr>
 <tr class="even">
 <td>gdpPercap</td>
-<td>11,313.82</td>
-<td>11,369.01</td>
-<td>7,825.82</td>
-<td>241.17</td>
-<td>113,523.13</td>
-<td><strong>2.08</strong></td>
+<td>241.2</td>
+<td>2,505.3</td>
+<td>7,825.8</td>
+<td>11,313.8</td>
+<td>17,355.7</td>
+<td>113,523.1</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li><code>lifeExp</code>: 왜도 -0.98 → <strong>좌편향</strong>(저소득국의 낮은 수명이 꼬리 형성).</li>
-<li><code>pop</code>(7.44), <code>gdpPercap</code>(2.08): 강한 <strong>우편향</strong> → <strong>log 변환 필수</strong>.</li>
-</ul>
-<p><img src="figures/02_hist_lifeExp.png" class="img-fluid" alt="기대수명 분포"> <img src="figures/03_hist_gdpPercap_log.png" class="img-fluid" alt="1인당 GDP 분포(log10)"></p>
+<p>→ 음수·비현실적인 값 없이 모든 범위가 합리적입니다.</p>
 <hr>
 </section>
-<section id="대륙별-기대수명-비가중-vs-인구가중-2007년-단면" class="level2">
-<h2 class="anchored" data-anchor-id="대륙별-기대수명-비가중-vs-인구가중-2007년-단면">2. 대륙별 기대수명 — 비가중 vs 인구가중 (2007년 단면)</h2>
+<section id="확인이-필요한-특징" class="level2">
+<h2 class="anchored" data-anchor-id="확인이-필요한-특징">3. 확인이 필요한 특징 (⚠️)</h2>
+<section id="표준-gapminder-데이터셋이-아님" class="level3">
+<h3 class="anchored" data-anchor-id="표준-gapminder-데이터셋이-아님">3.1 표준 gapminder 데이터셋이 아님</h3>
+<ul>
+<li>흔히 쓰는 gapminder는 <strong>142개국 · 1,704행 (1952~2007, 5년 간격)</strong> 입니다.</li>
+<li>이 파일은 <strong>187개국 · 3,313행 · 1950~2007년</strong> 으로, 확장/다른 출처 버전으로 보입니다.</li>
+</ul>
+</section>
+<section id="불균형-패널-unbalanced-panel" class="level3">
+<h3 class="anchored" data-anchor-id="불균형-패널-unbalanced-panel">3.2 불균형 패널 (Unbalanced Panel)</h3>
+<p>국가마다 관측 연도 수가 다릅니다.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>대륙</th>
-<th style="text-align: center;">비가중 평균</th>
-<th style="text-align: center;">인구가중 평균</th>
-<th style="text-align: center;">차이</th>
+<th>국가당 관측 수</th>
+<th>국가 수</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Europe</td>
-<td style="text-align: center;">77.3</td>
-<td style="text-align: center;">77.8</td>
-<td style="text-align: center;">+0.5</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>11</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><strong>12</strong></td>
+<td><strong>104</strong> (가장 흔함)</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>18</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>26~52</td>
+<td>각 1</td>
+</tr>
+<tr class="even">
+<td>55</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>56</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>57</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>58</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>일부 국가는 5년 간격(12개 관측), 일부는 연간 데이터(57~58개 관측)가 섞여 있습니다.</li>
+<li><strong>관측이 단 1개뿐인 국가가 3개</strong> 있어 시계열 분석 시 주의가 필요합니다.</li>
+</ul>
+</section>
+<section id="continent에-비표준-범주-fsu-포함" class="level3">
+<h3 class="anchored" data-anchor-id="continent에-비표준-범주-fsu-포함">3.3 <code>continent</code>에 비표준 범주 <code>FSU</code> 포함</h3>
+<p>표준 5개 대륙 외에 <strong>FSU(구소련)</strong> 범주가 존재합니다.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>continent</th>
+<th>건수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Africa</td>
+<td>637</td>
 </tr>
 <tr class="even">
 <td>Americas</td>
-<td style="text-align: center;">73.4</td>
-<td style="text-align: center;">75.3</td>
-<td style="text-align: center;">+1.9</td>
+<td>470</td>
 </tr>
-<tr class="odd">
-<td>Oceania</td>
-<td style="text-align: center;">71.3</td>
-<td style="text-align: center;">75.9</td>
-<td style="text-align: center;"><strong>+4.6</strong></td>
-</tr>
-<tr class="even">
-<td>Asia</td>
-<td style="text-align: center;">70.7</td>
-<td style="text-align: center;">69.4</td>
-<td style="text-align: center;">-1.3</td>
-</tr>
-<tr class="odd">
-<td>FSU</td>
-<td style="text-align: center;">69.5</td>
-<td style="text-align: center;">66.7</td>
-<td style="text-align: center;">-2.8</td>
-</tr>
-<tr class="even">
-<td>Africa</td>
-<td style="text-align: center;">55.1</td>
-<td style="text-align: center;">54.6</td>
-<td style="text-align: center;">-0.5</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/04_box_lifeExp_by_continent_2007.png" class="img-fluid figure-img"></p>
-<figcaption>대륙별 기대수명 분포(2007)</figcaption>
-</figure>
-</div>
-<ul>
-<li><strong>Oceania(+4.6)</strong>: 인구대국(호주·뉴질랜드)이 소국보다 수명이 높아 가중 시 상승.</li>
-<li><strong>Asia(-1.3)·FSU(-2.8)</strong>: 인구대국이 평균보다 낮아 가중 시 하락.</li>
-<li>→ 단순 국가 평균은 인구 규모를 무시하므로 해석에 주의해야 함.</li>
-</ul>
-<hr>
-</section>
-<section id="대륙별-평균-기대수명-추이-균형패널-142개국-19522007" class="level2">
-<h2 class="anchored" data-anchor-id="대륙별-평균-기대수명-추이-균형패널-142개국-19522007">3. 대륙별 평균 기대수명 추이 (균형패널 142개국, 1952→2007)</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>대륙</th>
-<th style="text-align: center;">1952</th>
-<th style="text-align: center;">2007</th>
-<th style="text-align: center;">증가폭</th>
-</tr>
-</thead>
-<tbody>
 <tr class="odd">
 <td>Asia</td>
-<td style="text-align: center;">46.3</td>
-<td style="text-align: center;">70.7</td>
-<td style="text-align: center;"><strong>+24.4</strong></td>
-</tr>
-<tr class="even">
-<td>Americas</td>
-<td style="text-align: center;">53.3</td>
-<td style="text-align: center;">73.6</td>
-<td style="text-align: center;">+20.3</td>
-</tr>
-<tr class="odd">
-<td>Africa</td>
-<td style="text-align: center;">39.1</td>
-<td style="text-align: center;">54.8</td>
-<td style="text-align: center;">+15.7</td>
+<td>578</td>
 </tr>
 <tr class="even">
 <td>Europe</td>
-<td style="text-align: center;">64.4</td>
-<td style="text-align: center;">77.6</td>
-<td style="text-align: center;">+13.2</td>
+<td>1,302</td>
 </tr>
 <tr class="odd">
+<td><strong>FSU</strong></td>
+<td><strong>139</strong></td>
+</tr>
+<tr class="even">
 <td>Oceania</td>
-<td style="text-align: center;">69.3</td>
-<td style="text-align: center;">80.7</td>
-<td style="text-align: center;">+11.5</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/05_trend_lifeExp_balanced.png" class="img-fluid figure-img"></p>
-<figcaption>대륙별 기대수명 추이</figcaption>
-</figure>
-</div>
-<blockquote class="blockquote">
-<p><strong>초판 대비 변화:</strong> 초판은 Asia +17.0, Oceania +2.2로 보고했으나, 이는 국가 집합 불일치로 인한 오류였습니다. 동일 국가 집합으로 재계산하면 <strong>Asia +24.4, Oceania +11.5</strong> 로, 초판의 “Oceania 정체”는 사실이 아니었습니다.</p>
-</blockquote>
-<ul>
-<li>저개발 출발 지역(<strong>Asia·Americas·Africa</strong>)의 빠른 추격 → <strong>수렴 경향</strong> 확인.</li>
-<li>단, Africa는 출발(39.1)·도착(54.8) 모두 최하위로 <strong>절대 격차는 여전</strong>.</li>
-</ul>
-<hr>
-</section>
-<section id="시계열-이상치-기대수명-급락-사건-균형패널" class="level2">
-<h2 class="anchored" data-anchor-id="시계열-이상치-기대수명-급락-사건-균형패널">4. 시계열 이상치 — 기대수명 급락 사건 (균형패널)</h2>
-<p>직전 시점 대비 기대수명이 가장 크게 감소한 사례:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>국가</th>
-<th>대륙</th>
-<th style="text-align: center;">연도</th>
-<th style="text-align: center;">기대수명</th>
-<th style="text-align: center;">변화</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Rwanda</td>
-<td>Africa</td>
-<td style="text-align: center;">1992</td>
-<td style="text-align: center;">23.6</td>
-<td style="text-align: center;"><strong>-20.4</strong></td>
-</tr>
-<tr class="even">
-<td>Zimbabwe</td>
-<td>Africa</td>
-<td style="text-align: center;">1997</td>
-<td style="text-align: center;">46.8</td>
-<td style="text-align: center;">-13.6</td>
-</tr>
-<tr class="odd">
-<td>Lesotho</td>
-<td>Africa</td>
-<td style="text-align: center;">2002</td>
-<td style="text-align: center;">44.6</td>
-<td style="text-align: center;">-11.0</td>
-</tr>
-<tr class="even">
-<td>Swaziland</td>
-<td>Africa</td>
-<td style="text-align: center;">2002</td>
-<td style="text-align: center;">43.9</td>
-<td style="text-align: center;">-10.4</td>
-</tr>
-<tr class="odd">
-<td>Botswana</td>
-<td>Africa</td>
-<td style="text-align: center;">1997</td>
-<td style="text-align: center;">52.6</td>
-<td style="text-align: center;">-10.2</td>
-</tr>
-<tr class="even">
-<td>Cambodia</td>
-<td>Asia</td>
-<td style="text-align: center;">1977</td>
-<td style="text-align: center;">31.2</td>
-<td style="text-align: center;">-9.1</td>
-</tr>
-<tr class="odd">
-<td>Namibia</td>
-<td>Africa</td>
-<td style="text-align: center;">2002</td>
-<td style="text-align: center;">51.5</td>
-<td style="text-align: center;">-7.4</td>
-</tr>
-<tr class="even">
-<td>South Africa</td>
-<td>Africa</td>
-<td style="text-align: center;">2002</td>
-<td style="text-align: center;">53.4</td>
-<td style="text-align: center;">-6.9</td>
+<td>187</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Rwanda 1992(-20.4)</strong>: 내전·1994년 대학살.</li>
-<li><strong>Cambodia 1977(-9.1)</strong>: 크메르루주 시기.</li>
-<li>짐바브웨·레소토·스와질란드·보츠와나·나미비아·남아공: <strong>HIV/AIDS</strong> 확산기.</li>
+<li>분석 목적에 따라 FSU를 대륙으로 재분류할지 결정이 필요합니다.</li>
 </ul>
 <hr>
 </section>
-<section id="인당-gdp-기대수명-관계" class="level2">
-<h2 class="anchored" data-anchor-id="인당-gdp-기대수명-관계">5. 1인당 GDP ↔︎ 기대수명 관계</h2>
-<p><strong>회귀(2007년):</strong> <code>lifeExp = 8.8 + 15.6 × log10(gdpPercap)</code></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>지표</th>
-<th style="text-align: center;">값</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>결정계수 R²</td>
-<td style="text-align: center;">0.64</td>
-</tr>
-<tr class="even">
-<td>상관계수 r (log10 변환)</td>
-<td style="text-align: center;">0.80</td>
-</tr>
-<tr class="odd">
-<td>상관계수 r (원본)</td>
-<td style="text-align: center;">0.63</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/06_scatter_gdp_lifeExp.png" class="img-fluid figure-img"></p>
-<figcaption>GDP vs 기대수명 산점도</figcaption>
-</figure>
-</div>
-<p><strong>연도별 상관계수(균형패널):</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>연도</th>
-<th style="text-align: center;">1952</th>
-<th style="text-align: center;">1962</th>
-<th style="text-align: center;">1972</th>
-<th style="text-align: center;">1982</th>
-<th style="text-align: center;">1987</th>
-<th style="text-align: center;">1997</th>
-<th style="text-align: center;">2007</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>r</td>
-<td style="text-align: center;">0.75</td>
-<td style="text-align: center;">0.77</td>
-<td style="text-align: center;">0.79</td>
-<td style="text-align: center;">0.85</td>
-<td style="text-align: center;"><strong>0.87</strong></td>
-<td style="text-align: center;">0.86</td>
-<td style="text-align: center;">0.81</td>
-</tr>
-</tbody>
-</table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/07_corr_by_year.png" class="img-fluid figure-img"></p>
-<figcaption>연도별 상관계수</figcaption>
-</figure>
-</div>
+</section>
+<section id="결론" class="level2">
+<h2 class="anchored" data-anchor-id="결론">4. 결론</h2>
 <ul>
-<li>소득-수명 관계는 <strong>로그-선형</strong>(소득 증가의 한계효과 체감).</li>
-<li>상관은 <strong>1987년 정점(0.87)</strong> 후 소폭 약화 → 최근 소득 외 요인(보건·HIV 등)의 영향 증가 시사.</li>
-</ul>
-<hr>
-</section>
-<section id="양극단-국가-2007년" class="level2">
-<h2 class="anchored" data-anchor-id="양극단-국가-2007년">6. 양극단 국가 (2007년)</h2>
-<section id="상위-5개국" class="level3">
-<h3 class="anchored" data-anchor-id="상위-5개국">상위 5개국</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>국가</th>
-<th>대륙</th>
-<th style="text-align: center;">기대수명</th>
-<th style="text-align: center;">1인당 GDP</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Japan</td>
-<td>Asia</td>
-<td style="text-align: center;">82.6</td>
-<td style="text-align: center;">31,656</td>
-</tr>
-<tr class="even">
-<td>Hong Kong, China</td>
-<td>Asia</td>
-<td style="text-align: center;">82.2</td>
-<td style="text-align: center;">39,725</td>
-</tr>
-<tr class="odd">
-<td>Iceland</td>
-<td>Europe</td>
-<td style="text-align: center;">81.8</td>
-<td style="text-align: center;">36,181</td>
-</tr>
-<tr class="even">
-<td>Switzerland</td>
-<td>Europe</td>
-<td style="text-align: center;">81.7</td>
-<td style="text-align: center;">37,506</td>
-</tr>
-<tr class="odd">
-<td>Australia</td>
-<td>Oceania</td>
-<td style="text-align: center;">81.2</td>
-<td style="text-align: center;">34,435</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="하위-5개국" class="level3">
-<h3 class="anchored" data-anchor-id="하위-5개국">하위 5개국</h3>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>국가</th>
-<th>대륙</th>
-<th style="text-align: center;">기대수명</th>
-<th style="text-align: center;">1인당 GDP</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Lesotho</td>
-<td>Africa</td>
-<td style="text-align: center;">42.6</td>
-<td style="text-align: center;">1,569</td>
-</tr>
-<tr class="even">
-<td>Sierra Leone</td>
-<td>Africa</td>
-<td style="text-align: center;">42.6</td>
-<td style="text-align: center;">863</td>
-</tr>
-<tr class="odd">
-<td>Zambia</td>
-<td>Africa</td>
-<td style="text-align: center;">42.4</td>
-<td style="text-align: center;">1,271</td>
-</tr>
-<tr class="even">
-<td>Mozambique</td>
-<td>Africa</td>
-<td style="text-align: center;">42.1</td>
-<td style="text-align: center;">824</td>
-</tr>
-<tr class="odd">
-<td>Swaziland</td>
-<td>Africa</td>
-<td style="text-align: center;">39.6</td>
-<td style="text-align: center;">4,513</td>
-</tr>
-</tbody>
-</table>
-<p><strong>특이점:</strong> Swaziland는 하위권 중 GDP(4,513)가 비교적 높은데도 기대수명 최저(39.6세) → <strong>GDP 외 요인(HIV/AIDS)</strong> 의 강한 영향.</p>
-<hr>
-</section>
-</section>
-<section id="인구pop-분석-균형패널" class="level2">
-<h2 class="anchored" data-anchor-id="인구pop-분석-균형패널">7. 인구(pop) 분석 (균형패널)</h2>
-<ul>
-<li>균형패널 142개국 총인구 <strong>1952→2007 +160% 증가</strong>.</li>
-</ul>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="figures/08_pop_growth.png" class="img-fluid figure-img"></p>
-<figcaption>총인구 추이</figcaption>
-</figure>
-</div>
-<p><strong>2007년 인구 상위 5개국</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>국가</th>
-<th style="text-align: right;">인구</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>China</td>
-<td style="text-align: right;">1,318,683,096</td>
-</tr>
-<tr class="even">
-<td>India</td>
-<td style="text-align: right;">1,110,396,331</td>
-</tr>
-<tr class="odd">
-<td>United States</td>
-<td style="text-align: right;">301,139,947</td>
-</tr>
-<tr class="even">
-<td>Indonesia</td>
-<td style="text-align: right;">223,547,000</td>
-</tr>
-<tr class="odd">
-<td>Brazil</td>
-<td style="text-align: right;">190,010,647</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</section>
-<section id="종합-결론" class="level2">
-<h2 class="anchored" data-anchor-id="종합-결론">8. 종합 결론</h2>
+<li><strong>결측 · 중복 · 이상치 측면에서는 매우 깨끗한 데이터</strong>입니다.</li>
+<li>다만 시계열/패널 분석을 한다면 아래 두 가지 처리 방침을 먼저 정하는 것을 권장합니다.
 <ol type="1">
-<li><strong>데이터 구조</strong> — 매년/5년/단일 관측이 혼재한 <strong>불균형 패널</strong>. 추이 분석은 반드시 균형패널(142개국)로 수행해야 하며, 단순 연도 비교는 구성 편향을 일으킴.</li>
-<li><strong>수렴 경향</strong> — 저개발 지역(Asia +24.4, Americas +20.3)이 빠르게 추격해 수명 격차가 축소 중. 단 Africa는 절대 수준에서 여전히 최하위.</li>
-<li><strong>충격 사건</strong> — 르완다 학살, HIV/AIDS(남아프리카권), 크메르루주 등 외생 충격이 기대수명 급락으로 명확히 포착됨.</li>
-<li><strong>소득-수명</strong> — 로그-선형 관계(R²=0.64). 상관은 1987년 정점 후 약화 → 소득만으로 설명 안 되는 사례(Swaziland) 존재.</li>
-<li><strong>분석 권장</strong> — <code>gdpPercap</code>·<code>pop</code>은 log 변환 후 사용, 인구가중/비가중을 구분, 균형패널 기준 비교.</li>
-</ol>
+<li><strong>불균형 패널</strong> — 국가별 관측 수 불일치 (예: 12개 관측 국가만 필터링)</li>
+<li><strong>FSU 범주</strong> — 대륙 재분류 여부</li>
+</ol></li>
+</ul>
 <hr>
-<p><em>본 보고서는 개정 <code>eda.R</code> 실행 결과를 기반으로 작성되었으며, 그래프 8종은 <code>document/figures/</code>에 저장되어 있습니다.</em></p>
+<p><em>본 보고서는 <code>clean.R</code> 실행 결과를 기반으로 자동 정리되었습니다.</em></p>
+
+
 </section>
 </section>
 
-</main>
-<!-- /main column -->
+</main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -619,12 +494,12 @@ ul.task-list li input[type="checkbox"] {
       // flash "checked"
       button.classList.add('code-copy-button-checked');
       var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
+      button.setAttribute("title", "복사완료!");
       let tooltip;
       if (window.bootstrap) {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
+        button.setAttribute("data-bs-title", "복사완료!");
         tooltip = new bootstrap.Tooltip(button, 
           { trigger: "manual", 
             customClass: "code-copy-button-tooltip",

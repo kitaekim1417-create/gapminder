@@ -6,6 +6,7 @@ lang: ko
 format:
   dashboard:
     theme: cosmo
+    embed-resources: true
     nav-buttons:
       - icon: github
         href: https://github.com
