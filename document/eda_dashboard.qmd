@@ -1,0 +1,205 @@
+---
+title: "Gapminder EDA 대시보드"
+author: "Kitae Kim"
+date: "2026-06-27"
+lang: ko
+format:
+  dashboard:
+    theme: cosmo
+    nav-buttons:
+      - icon: github
+        href: https://github.com
+    scrolling: false
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    R.options:
+      scipen: 100
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# 데이터 로드 및 균형 패널 구성 (구성편향 보정: 1952~2007 5년주기 12시점 보유국)
+path <- "../data/gapminder.csv"
+if (!file.exists(path)) path <- "data/gapminder.csv"
+df <- read.csv(path, stringsAsFactors = FALSE, encoding = "UTF-8")
+
+std_years     <- seq(1952, 2007, by = 5)
+cnt_std       <- table(df$country[df$year %in% std_years])
+bal_countries <- names(cnt_std)[cnt_std == length(std_years)]
+bal <- df[df$country %in% bal_countries & df$year %in% std_years, ]
+bal <- bal[order(bal$country, bal$year), ]
+df_l <- df[df$year == 2007, ]
+
+kab <- function(x, ...) knitr::kable(x, ...)
+
+# KPI 값 계산 (기대수명 중심)
+n_balanced    <- length(bal_countries)
+mean_life2007 <- round(mean(df_l$lifeExp), 1)                      # ① 수준: 2007 평균 기대수명
+life_gain     <- {                                                 # ② 진전: 1952→2007 증가폭(균형패널)
+  round(mean(bal$lifeExp[bal$year == 2007]) -
+        mean(bal$lifeExp[bal$year == 1952]), 1)
+}
+life_gap      <- round(max(df_l$lifeExp) - min(df_l$lifeExp), 1)   # ③ 불평등: 최고-최저 격차
+life_top      <- df_l$country[which.max(df_l$lifeExp)]             # 최고 기대수명 국가
+life_bot      <- df_l$country[which.min(df_l$lifeExp)]             # 최저 기대수명 국가
+pop_growth    <- {
+  pt <- aggregate(pop ~ year, bal, sum)
+  round((pt$pop[pt$year == 2007] / pt$pop[pt$year == 1952] - 1) * 100)
+}
+pal <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e")
+```
+
+# 핵심 요약
+
+## Row {height="20%"}
+
+```{r}
+#| content: valuebox
+#| title: "평균 기대수명 (2007)"
+list(icon = "heart-pulse", color = "success",
+     value = paste0(mean_life2007, "세"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "기대수명 증가 (1952→2007)"
+list(icon = "graph-up-arrow", color = "primary",
+     value = paste0("+", life_gain, "세"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "기대수명 격차 (최고−최저, 2007)"
+list(icon = "exclamation-triangle", color = "danger",
+     value = paste0(life_gap, "세"))
+```
+
+## Row {height="44%"}
+
+```{r}
+#| title: "대륙별 평균 기대수명 추이 (균형패널 142개국)"
+trend <- aggregate(lifeExp ~ continent + year, data = bal, FUN = mean)
+conts <- sort(unique(trend$continent))
+plot(NA, xlim = range(trend$year), ylim = range(trend$lifeExp),
+     xlab = "연도", ylab = "평균 기대수명(세)")
+for (i in seq_along(conts)) {
+  sub <- trend[trend$continent == conts[i], ]; sub <- sub[order(sub$year), ]
+  lines(sub$year, sub$lifeExp, col = pal[i], lwd = 2.5)
+  points(sub$year, sub$lifeExp, col = pal[i], pch = 19, cex = 0.6)
+}
+legend("bottomright", legend = conts, col = pal, lwd = 2.5, bty = "n")
+```
+
+::: {.card title="1인당 GDP 구간별 평균 기대수명 (2007)"}
+```{r}
+d   <- df_l
+brk <- c(0, 2000, 8000, 25000, Inf)
+lbl <- c("저소득 (<2천)", "중저소득 (2~8천)", "중상소득 (8~25천)", "고소득 (≥2.5만)")
+d$grp <- cut(d$gdpPercap, breaks = brk, labels = lbl)
+out <- data.frame(
+  소득구간     = levels(d$grp),
+  국가수       = as.vector(table(d$grp)),
+  평균GDP      = format(round(tapply(d$gdpPercap, d$grp, mean)), big.mark = ","),
+  평균기대수명 = round(tapply(d$lifeExp, d$grp, mean), 1)
+)
+kab(out, row.names = FALSE, align = "lrrr")
+```
+
+소득이 높을수록 평균 기대수명이 단계적으로 상승 — 로그-선형 관계
+(상관 r = `r round(cor(log10(df_l$gdpPercap), df_l$lifeExp), 2)`, R² = `r round(summary(lm(lifeExp ~ log10(gdpPercap), df_l))$r.squared, 2)`).
+:::
+
+## Row {height="38%"}
+
+```{r}
+#| title: "대륙별 기대수명 분포 (2007)"
+par(mar = c(4, 6, 1, 1))
+boxplot(lifeExp ~ continent, data = df_l, horizontal = TRUE, las = 1,
+        col = "lightgreen", xlab = "기대수명(세)", ylab = "")
+```
+
+```{r}
+#| title: "연도별 데이터 보유 국가 수 (패널 불균형 진단)"
+cpy <- table(df$year)
+barplot(cpy, las = 2, col = "grey60", border = NA, cex.names = 0.5,
+        xlab = "", ylab = "국가 수")
+abline(h = n_balanced, col = "red", lty = 2)
+```
+
+# 심화 분석
+
+## Row {height="50%"}
+
+```{r}
+#| title: "기대수명 급락 사건 Top 8 (균형패널)"
+bal$d_life <- ave(bal$lifeExp, bal$country, FUN = function(v) c(NA, diff(v)))
+drops <- bal[!is.na(bal$d_life), c("country", "continent", "year", "lifeExp", "d_life")]
+drops <- drops[order(drops$d_life), ]
+drops$d_life  <- round(drops$d_life, 1)
+drops$lifeExp <- round(drops$lifeExp, 1)
+names(drops) <- c("국가", "대륙", "연도", "기대수명", "변화")
+kab(head(drops, 8), row.names = FALSE)
+```
+
+```{r}
+#| title: "GDP-기대수명 상관계수의 시간 변화"
+cor_by_year <- sapply(std_years, function(y) {
+  d <- bal[bal$year == y, ]; cor(log10(d$gdpPercap), d$lifeExp)
+})
+plot(std_years, cor_by_year, type = "b", pch = 19, lwd = 2, col = "purple",
+     ylim = c(0, 1), xlab = "연도", ylab = "상관계수 r")
+```
+
+## Row {height="50%"}
+
+```{r}
+#| title: "총인구 추이 (균형패널)"
+pop_tot <- aggregate(pop ~ year, bal, sum)
+plot(pop_tot$year, pop_tot$pop / 1e9, type = "b", pch = 19, lwd = 2, col = "darkred",
+     xlab = "연도", ylab = "총인구 (십억)")
+```
+
+::: {.card title="대륙별 기대수명: 비가중 vs 인구가중 (2007)"}
+```{r}
+unw <- aggregate(lifeExp ~ continent, df_l, mean)
+wtm <- sapply(split(df_l, df_l$continent), function(d) weighted.mean(d$lifeExp, d$pop))
+comp <- data.frame(대륙 = unw$continent,
+                   비가중 = round(unw$lifeExp, 1),
+                   인구가중 = round(wtm[unw$continent], 1))
+comp$차이 <- round(comp$인구가중 - comp$비가중, 1)
+kab(comp[order(-comp$비가중), ], row.names = FALSE)
+```
+
+균형패널 총인구는 1952→2007 동안 약 **`r pop_growth`%** 증가했습니다.
+:::
+
+# 국가 순위
+
+## Row
+
+```{r}
+#| title: "기대수명 상위 10개국 (2007)"
+ord <- df_l[order(-df_l$lifeExp), c("country", "continent", "lifeExp", "gdpPercap")]
+ord$gdpPercap <- round(ord$gdpPercap)
+names(ord) <- c("국가", "대륙", "기대수명", "1인당GDP")
+kab(head(ord, 10), row.names = FALSE)
+```
+
+```{r}
+#| title: "기대수명 하위 10개국 (2007)"
+kab(tail(ord, 10), row.names = FALSE)
+```
+
+```{r}
+#| title: "인구 상위 10개국 (2007)"
+tp <- df_l[order(-df_l$pop), c("country", "continent", "pop")][1:10, ]
+tp$pop <- format(tp$pop, big.mark = ",")
+names(tp) <- c("국가", "대륙", "인구")
+kab(tp, row.names = FALSE)
+```
