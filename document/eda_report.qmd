@@ -1,0 +1,284 @@
+---
+title: "Gapminder 탐색적 데이터 분석(EDA) 보고서"
+subtitle: "구성 편향을 보정한 균형 패널 기반 분석"
+author: "Kitae Kim"
+date: "2026-06-27"
+lang: ko
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-title: "목차"
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+    fig-width: 8
+    fig-height: 5
+    df-print: kable
+execute:
+  echo: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    R.options:
+      scipen: 100
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# 데이터 로드 및 균형 패널 구성 (이후 모든 청크에서 재사용)
+# 작업 경로 기준: 프로젝트 루트에서 렌더링한다고 가정 (data/gapminder.csv)
+path <- "../data/gapminder.csv"
+if (!file.exists(path)) path <- "data/gapminder.csv"  # 루트에서 렌더 시
+df <- read.csv(path, stringsAsFactors = FALSE, encoding = "UTF-8")
+
+# 표준 5년주기(1952~2007, 12시점) 모두 보유한 국가 = 균형 패널(고전 gapminder)
+std_years     <- seq(1952, 2007, by = 5)
+cnt_std       <- table(df$country[df$year %in% std_years])
+bal_countries <- names(cnt_std)[cnt_std == length(std_years)]
+bal <- df[df$country %in% bal_countries & df$year %in% std_years, ]
+bal <- bal[order(bal$country, bal$year), ]
+
+skewness <- function(x) { x <- x[!is.na(x)]; mean((x - mean(x))^3) / sd(x)^3 }
+kab <- function(x, ...) knitr::kable(x, ...)
+```
+
+::: {.callout-important}
+## 개정 사유
+초판 분석은 `min(year)=1950`(39개국)을 2007년(183개국)과 비교하는 **구성 편향(composition bias)** 으로 추이 수치가 왜곡되어 있었습니다. 본 보고서는 **균형 패널(142개국, 1952~2007 5년주기 12시점)** 에서 추이·이상치를 분석합니다. 이 과정에서 **FSU(구소련) 범주는 자동 제외**됩니다(해당 국가는 1991년 이후에만 존재).
+:::
+
+# 데이터 구조 진단
+
+```{r}
+#| label: panel-summary
+info <- data.frame(
+  항목 = c("전체 행 수", "전체 국가 수", "연도 범위", "균형 패널 행 수", "균형 패널 국가 수"),
+  값 = c(nrow(df), length(unique(df$country)),
+         paste(min(df$year), "~", max(df$year)),
+         nrow(bal), length(bal_countries))
+)
+kab(info, caption = "데이터 규모 요약")
+```
+
+연도마다 데이터를 보유한 국가 수가 달라 **단순 연도 비교는 무효**입니다. 아래 그래프의 붉은 점선이 균형 패널(142개국) 규모입니다.
+
+```{r}
+#| label: fig-panel
+#| fig-cap: "연도별 데이터 보유 국가 수 (패널 불균형 진단)"
+cpy <- table(df$year)
+barplot(cpy, las = 2, col = "grey60", border = NA, cex.names = 0.6,
+        xlab = "연도", ylab = "국가 수")
+abline(h = length(bal_countries), col = "red", lty = 2)
+```
+
+```{r}
+#| label: cadence
+cad <- tapply(df$year, df$country,
+              function(y){ y <- sort(unique(y)); if (length(y) < 2) NA else median(diff(y)) })
+data.frame(
+  관측주기 = c("매년(1년)", "5년주기", "단일관측"),
+  국가수 = c(sum(cad == 1, na.rm = TRUE), sum(cad == 5, na.rm = TRUE), sum(is.na(cad)))
+) |> kab(caption = "국가별 관측 주기 분포 (혼합 패널)")
+```
+
+# 변수별 기술통계
+
+```{r}
+#| label: desc-stats
+num_cols <- c("year", "lifeExp", "pop", "gdpPercap")
+desc <- data.frame(
+  변수   = num_cols,
+  평균   = round(sapply(df[num_cols], mean), 2),
+  표준편차 = round(sapply(df[num_cols], sd), 2),
+  중앙값 = round(sapply(df[num_cols], median), 2),
+  최소   = round(sapply(df[num_cols], min), 2),
+  최대   = round(sapply(df[num_cols], max), 2),
+  왜도   = round(sapply(df[num_cols], skewness), 2),
+  row.names = NULL
+)
+kab(desc, caption = "수치형 변수 기술통계 (전체 데이터)")
+```
+
+- `lifeExp`: 왜도 음수 → **좌편향**(저소득국의 낮은 수명이 꼬리 형성).
+- `pop`, `gdpPercap`: 강한 **우편향** → **log 변환 필요**.
+
+```{r}
+#| label: fig-hist
+#| fig-cap: "기대수명(좌)과 1인당 GDP(log10, 우) 분포"
+#| fig-width: 10
+#| fig-height: 4
+par(mfrow = c(1, 2))
+hist(df$lifeExp, breaks = 30, col = "steelblue", border = "white",
+     main = "기대수명 분포", xlab = "기대수명(세)", ylab = "빈도")
+abline(v = c(mean(df$lifeExp), median(df$lifeExp)),
+       col = c("red", "darkgreen"), lwd = 2, lty = 2)
+hist(log10(df$gdpPercap), breaks = 30, col = "darkorange", border = "white",
+     main = "1인당 GDP 분포 (log10)", xlab = "log10(gdpPercap)", ylab = "빈도")
+par(mfrow = c(1, 1))
+```
+
+# 대륙별 기대수명: 비가중 vs 인구가중 (2007)
+
+```{r}
+#| label: weighted-mean
+df_l <- df[df$year == 2007, ]
+unw  <- aggregate(lifeExp ~ continent, df_l, mean)
+wtm  <- sapply(split(df_l, df_l$continent),
+               function(d) weighted.mean(d$lifeExp, d$pop))
+comp <- data.frame(continent = unw$continent,
+                   비가중평균 = round(unw$lifeExp, 1),
+                   인구가중평균 = round(wtm[unw$continent], 1))
+comp$차이 <- round(comp$인구가중평균 - comp$비가중평균, 1)
+comp <- comp[order(-comp$비가중평균), ]
+kab(comp, row.names = FALSE, caption = "대륙별 기대수명 (2007): 비가중 vs 인구가중")
+```
+
+단순 국가 평균은 인구 규모를 무시합니다. **Oceania(+4.6)** 는 인구대국(호주·뉴질랜드)이 소국보다 수명이 높아 가중 시 상승, **Asia·FSU** 는 인구대국이 평균보다 낮아 하락합니다.
+
+```{r}
+#| label: fig-box
+#| fig-cap: "대륙별 기대수명 분포 (2007년 단면)"
+par(mar = c(5, 6, 4, 2))
+boxplot(lifeExp ~ continent, data = df_l, horizontal = TRUE, las = 1,
+        col = "lightgreen", xlab = "기대수명(세)", ylab = "")
+```
+
+# 대륙별 기대수명 추이 (균형패널)
+
+```{r}
+#| label: trend-table
+trend <- aggregate(lifeExp ~ continent + year, data = bal, FUN = mean)
+chg <- merge(trend[trend$year == 1952, c("continent", "lifeExp")],
+             trend[trend$year == 2007, c("continent", "lifeExp")],
+             by = "continent", suffixes = c("_1952", "_2007"))
+chg$증가폭 <- round(chg$lifeExp_2007 - chg$lifeExp_1952, 1)
+chg$lifeExp_1952 <- round(chg$lifeExp_1952, 1)
+chg$lifeExp_2007 <- round(chg$lifeExp_2007, 1)
+kab(chg[order(-chg$증가폭), ], row.names = FALSE,
+    caption = "대륙별 평균 기대수명 변화 (균형패널 142개국, 1952→2007)")
+```
+
+::: {.callout-note}
+**초판 대비 정정:** 초판은 Asia +17.0, Oceania +2.2로 보고했으나 이는 국가 집합 불일치 오류였습니다. 동일 국가 집합으로 재계산하면 **Asia +24.4, Oceania +11.5** 입니다.
+:::
+
+```{r}
+#| label: fig-trend
+#| fig-cap: "대륙별 평균 기대수명 추이 (균형패널 142개국)"
+conts <- sort(unique(trend$continent))
+pal   <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e")
+plot(NA, xlim = range(trend$year), ylim = range(trend$lifeExp),
+     xlab = "연도", ylab = "평균 기대수명(세)")
+for (i in seq_along(conts)) {
+  sub <- trend[trend$continent == conts[i], ]; sub <- sub[order(sub$year), ]
+  lines(sub$year, sub$lifeExp, col = pal[i], lwd = 2.5)
+  points(sub$year, sub$lifeExp, col = pal[i], pch = 19, cex = 0.6)
+}
+legend("bottomright", legend = conts, col = pal, lwd = 2.5, bty = "n")
+```
+
+# 시계열 이상치: 기대수명 급락 사건
+
+```{r}
+#| label: anomaly
+bal$d_life <- ave(bal$lifeExp, bal$country, FUN = function(v) c(NA, diff(v)))
+drops <- bal[!is.na(bal$d_life), c("country", "continent", "year", "lifeExp", "d_life")]
+drops <- drops[order(drops$d_life), ]
+drops$d_life  <- round(drops$d_life, 1)
+drops$lifeExp <- round(drops$lifeExp, 1)
+kab(head(drops, 8), row.names = FALSE,
+    caption = "기대수명이 가장 크게 감소한 상위 8개 사례 (균형패널)")
+```
+
+**Rwanda 1992(-20.4)**: 내전·1994 대학살 / **Cambodia 1977(-9.1)**: 크메르루주 / 짐바브웨·레소토·스와질란드 등: **HIV/AIDS** 확산기.
+
+# 1인당 GDP ↔ 기대수명 관계
+
+```{r}
+#| label: regression
+fit <- lm(lifeExp ~ log10(gdpPercap), data = df_l)
+r2  <- summary(fit)$r.squared
+cat(sprintf("회귀식(2007): lifeExp = %.1f + %.1f * log10(gdpPercap)\n",
+            coef(fit)[1], coef(fit)[2]))
+cat(sprintf("결정계수 R² = %.3f | 상관 r(log) = %.3f | 상관 r(원본) = %.3f\n",
+            r2, cor(log10(df_l$gdpPercap), df_l$lifeExp), cor(df_l$gdpPercap, df_l$lifeExp)))
+```
+
+```{r}
+#| label: fig-scatter
+#| fig-cap: "1인당 GDP vs 기대수명 (2007, x축 log scale)"
+plot(df_l$gdpPercap, df_l$lifeExp, log = "x", pch = 19, col = rgb(0.2, 0.4, 0.8, 0.6),
+     xlab = "1인당 GDP (log scale)", ylab = "기대수명(세)")
+xseq <- 10^seq(log10(min(df_l$gdpPercap)), log10(max(df_l$gdpPercap)), length = 100)
+lines(xseq, predict(fit, data.frame(gdpPercap = xseq)), col = "red", lwd = 2)
+legend("bottomright", sprintf("R² = %.2f", r2), bty = "n")
+```
+
+```{r}
+#| label: fig-corr-year
+#| fig-cap: "GDP-기대수명 상관계수의 시간적 변화 (균형패널)"
+cor_by_year <- sapply(std_years, function(y) {
+  d <- bal[bal$year == y, ]; cor(log10(d$gdpPercap), d$lifeExp)
+})
+plot(std_years, cor_by_year, type = "b", pch = 19, lwd = 2, col = "purple",
+     ylim = c(0, 1), xlab = "연도", ylab = "상관계수 r")
+```
+
+상관은 **1987년 정점(약 0.87)** 후 소폭 약화 → 최근 소득 외 요인(보건·HIV 등)의 영향 증가를 시사합니다.
+
+# 양극단 국가 (2007)
+
+```{r}
+#| label: top-bottom
+ord <- df_l[order(-df_l$lifeExp), c("country", "continent", "lifeExp", "gdpPercap")]
+ord$gdpPercap <- round(ord$gdpPercap)
+kab(head(ord, 5), row.names = FALSE, caption = "기대수명 상위 5개국")
+kab(tail(ord, 5), row.names = FALSE, caption = "기대수명 하위 5개국")
+```
+
+**특이점:** Swaziland는 하위권 중 GDP가 비교적 높은데도 기대수명 최저(39.6세) → **GDP 외 요인(HIV/AIDS)** 의 강한 영향.
+
+# 인구 분석 (균형패널)
+
+```{r}
+#| label: fig-pop
+#| fig-cap: "균형패널 142개국 총인구 추이"
+pop_tot <- aggregate(pop ~ year, bal, sum)
+growth  <- round((pop_tot$pop[pop_tot$year == 2007] /
+                  pop_tot$pop[pop_tot$year == 1952] - 1) * 100)
+plot(pop_tot$year, pop_tot$pop / 1e9, type = "b", pch = 19, lwd = 2, col = "darkred",
+     xlab = "연도", ylab = "총인구 (십억)")
+```
+
+균형패널 총인구는 1952→2007 동안 약 **`r growth`%** 증가했습니다.
+
+```{r}
+#| label: top-pop
+top_pop <- df_l[order(-df_l$pop), c("country", "pop")][1:5, ]
+top_pop$pop <- format(top_pop$pop, big.mark = ",")
+kab(top_pop, row.names = FALSE, caption = "2007년 인구 상위 5개국")
+```
+
+# 종합 결론
+
+1. **데이터 구조** — 매년/5년/단일 관측이 혼재한 **불균형 패널**. 추이 분석은 반드시 균형패널(142개국)로 수행해야 함.
+2. **수렴 경향** — 저개발 지역(Asia +24.4, Americas +20.3)이 빠르게 추격해 수명 격차 축소. 단 Africa는 절대 수준에서 여전히 최하위.
+3. **충격 사건** — 르완다 학살, HIV/AIDS, 크메르루주 등 외생 충격이 기대수명 급락으로 명확히 포착됨.
+4. **소득-수명** — 로그-선형 관계(R²≈0.64). 상관은 1987년 정점 후 약화 → 소득만으로 설명 안 되는 사례 존재.
+5. **분석 권장** — `gdpPercap`·`pop`은 log 변환, 인구가중/비가중 구분, 균형패널 기준 비교.
+
+---
+
+::: {.callout-tip}
+## 렌더링 방법
+```bash
+# Quarto + R(knitr) 설치 후, 프로젝트 루트에서:
+quarto render document/eda_report.qmd
+```
+`data/gapminder.csv`를 상대경로로 참조하므로 프로젝트 루트 또는 `document/` 어느 쪽에서 렌더해도 동작합니다.
+:::
